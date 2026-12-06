@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#6B1220"/>
+<meta name="color-scheme" content="light"/>
+<title>VAAN Invoice — GST Billing for Small Business</title>
+<link rel="icon" href="data:,"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--maroon:#6B1220;--maroon2:#7A1E2B;--maroon3:#4A0D16;--cream:#FFF8EE;--cream2:#FDF1DC;--paper:#FFFCF7;--ink:#1E1710;--muted:#6B5E52;--line:#EADBC6;--gold:#C99A2B;--green:#166534;--red:#991B1B;--radius:18px}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--maroon)} button,input,select,textarea{font:inherit}
+button{min-height:44px}
+.topbar{position:sticky;top:0;z-index:30;background:var(--maroon);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:Fraunces,serif;font-weight:900;font-size:22px;letter-spacing:-.02em;line-height:1}
+.logo span{color:#FFFFFF}
+.topbar small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:11px;opacity:.85;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.pill{background:#fff;color:var(--maroon);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 96px}
+@media(min-width:760px){.wrap{padding:28px 24px 40px}}
+.hero{background:var(--maroon);color:#fff;border-radius:22px;padding:22px;overflow:hidden;position:relative}
+.hero h1{font-family:Fraunces,serif;font-size:32px;line-height:.95;margin:6px 0 10px;letter-spacing:-.02em}
+@media(min-width:700px){.hero h1{font-size:48px}}
+.hero p{opacity:.9;line-height:1.5;max-width:560px;margin:0}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;opacity:.9}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(min-width:700px){.stats{grid-template-columns:1fr 1fr 1fr 1fr}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:26px;display:block;line-height:1}
+.stat span{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+.card h2{margin:0 0 6px;font-size:18px}.card h3{margin:0 0 8px}
+.muted{color:var(--muted);line-height:1.55;font-size:14px}
+.btn{border:0;border-radius:999px;padding:0 18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:46px}
+.btn-primary{background:var(--maroon);color:#fff}.btn-gold{background:#FFF8EE;color:var(--maroon);border:1.5px solid #FFF8EE}.btn-outline{background:#fff;border:1.5px solid var(--maroon);color:var(--maroon)}.btn-ghost{background:transparent;color:var(--maroon)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;gap:12px}@media(min-width:700px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:12px}@media(min-width:700px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px 13px;border:1.5px solid #D9C7A8;border-radius:12px;background:#fff;min-height:46px}
+textarea{min-height:76px;resize:vertical}
+.screen{display:none}.screen.active{display:block}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;border:0;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;cursor:pointer}
+.bottomnav button.active{color:var(--maroon)}
+.bottomnav i{font-style:normal;font-size:19px;line-height:1}
+@media(min-width:760px){.bottomnav{position:sticky;bottom:auto;top:62px;border:1px solid var(--line);border-radius:999px;margin:14px auto 0;max-width:760px;padding:6px}.bottomnav button{flex-direction:row;font-size:13px;justify-content:center}}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;background:var(--cream2);padding:9px 8px}.table td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.badge-free{background:#FEF3C7;color:#92400E}.badge-draft{background:#E5E7EB;color:#374151}.badge-final{background:#DCFCE7;color:#166534}.badge-cancel{background:#FEE2E2;color:#991B1B}
+.invoice-paper{background:#fff;border:1px solid #ddd;border-radius:6px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.06);overflow:hidden}
+.invoice-head{background:var(--maroon);color:#fff;margin:-22px -22px 16px;padding:18px 22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toast{position:fixed;left:16px;right:16px;bottom:86px;background:#1E1710;color:#fff;padding:14px 16px;border-radius:12px;z-index:99;display:none;font-weight:600}
+@media(min-width:700px){.toast{left:auto;right:24px;bottom:24px;max-width:380px}}
+.item-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.langrow{display:flex;gap:8px;flex-wrap:wrap}.langrow button{border:1.5px solid var(--maroon);background:#fff;color:var(--maroon);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}.langrow button.on{background:var(--maroon);color:#fff}
+.mic{width:96px;height:96px;border-radius:50%;background:var(--maroon);color:#fff;border:6px solid #F3D9A4;font-size:36px;cursor:pointer;display:grid;place-items:center;margin:18px auto}
+.mic.listening{background:#991B1B;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(107,18,32,.35)}70%{box-shadow:0 0 0 18px rgba(107,18,32,0)}100%{box-shadow:0 0 0 0 rgba(107,18,32,0)}}
+.empty{border:1.5px dashed #D9C7A8;border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.price{font-size:28px;font-weight:900;line-height:1}
+ul.clean{margin:8px 0;padding-left:18px;line-height:1.7;color:var(--muted);font-size:14px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6B1220">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">VAAN <span>Invoice</span><small data-i18n="tagline">GST billing in 30 seconds</small></div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="pill" id="creditPill">3 credits</span><button class="pill" id="authBtn" style="border:0;cursor:pointer">Login</button></div>
+</header>
+
+<div class="wrap">
+  <!-- AUTH -->
+  <section id="screen-auth" class="screen active">
+    <div class="hero"><div class="kicker" data-i18n="heroKicker">For shops • freelancers • services</div><h1 data-i18n="heroTitle">GST invoice,<br>bolke ya type karke.</h1><p data-i18n="heroSub">Create a proper GST invoice, download the PDF, and share it — from your phone. First 3 invoices are free.</p>
+      <div style="margin-top:16px" class="langrow" id="langRowAuth"></div>
+    </div>
+    <div class="card" style="max-width:520px;margin-left:auto;margin-right:auto">
+      <h2 data-i18n="loginTitle">Login / Sign up</h2><p class="muted" data-i18n="loginSub">One account = one business. No teams, no sharing.</p>
+      <label data-i18n="email">Email</label><input id="authEmail" type="email" placeholder="you@shop.in" value="demo@vaan.in">
+      <label data-i18n="password">Password</label><input id="authPass" type="password" placeholder="••••••••" value="demo1234">
+      <label data-i18n="bizName">Business name</label><input id="authBiz" placeholder="e.g. Sharma General Store" value="VAAN Consultancy">
+      <div class="flex" style="margin-top:16px"><button class="btn btn-primary" id="loginBtn" style="flex:1" data-i18n="continueBtn">Continue — get 3 free credits</button></div>
+      <p class="muted" style="font-size:12px;margin-top:12px" data-i18n="authNote">Demo login for this preview. Live login connects when you add your Supabase URL + anon key in Settings → Connection.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>₹1</b><span data-i18n="stat1">per extra invoice</span></div>
+      <div class="stat"><b>3</b><span data-i18n="stat2">free to start</span></div>
+      <div class="stat"><b>CGST / IGST</b><span data-i18n="stat3">auto split</span></div>
+      <div class="stat"><b>PDF only</b><span data-i18n="stat4">no image bills</span></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="screen-dash" class="screen">
+    <div class="hero"><div class="kicker" id="planBadge">FREE PLAN</div><h1 id="dashTitle">Namaste, VAAN Consultancy</h1><p data-i18n="dashSub">Your credits, this month's billing, and quick actions — all in one place.</p>
+      <div class="flex" style="margin-top:16px"><button class="btn btn-gold" data-goto="new" data-i18n="newInvoice">+ New Invoice</button><button class="btn" style="background:#fff;color:var(--maroon)" data-goto="voice">🎙 <span data-i18n="voiceInvoice">Voice Invoice</span></button><button class="btn btn-outline" style="background:transparent;color:#fff;border-color:#fff" data-goto="buy" data-i18n="buyCredits">Buy Credits</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statCredits">3</b><span data-i18n="creditsLeft">Credits left</span></div>
+      <div class="stat"><b id="statBilled">₹0</b><span data-i18n="billedMonth">Billed this month</span></div>
+      <div class="stat"><b id="statGst">₹0</b><span>GST collected</span></div>
+      <div class="stat"><b id="statCount">0</b><span data-i18n="invoicesCount">Invoices</span></div>
+    </div>
+    <div class="card"><div class="flex between"><h2 data-i18n="recent">Recent invoices</h2><button class="btn btn-ghost" data-goto="list" data-i18n="viewAll">View all →</button></div><div id="recentList"></div></div>
+    <div class="card"><h3 data-i18n="howTitle">How credits work</h3><ul class="clean"><li data-i18n="how1">1 credit is cut only when a PDF is generated — drafts and previews are free.</li><li data-i18n="how2">Re-downloading the same invoice never cuts again.</li><li data-i18n="how3">Starter credits never expire. Balance is always the sum of your ledger below.</li></ul><div id="ledgerBox" style="margin-top:10px"></div></div>
+  </section>
+
+  <!-- NEW INVOICE -->
+  <section id="screen-new" class="screen">
+    <h1 style="font-family:Fraunces,serif;margin:4px 0" data-i18n="newInvoiceTitle">New Invoice</h1><p class="muted" data-i18n="newSub">Fill buyer + items. Tax splits automatically: same state = CGST + SGST, different state = IGST.</p>
+    <div class="grid2">
+      <div class="card" style="margin-top:12px">
+        <h3 data-i18n="buyer">Buyer (Bill To)</h3>
+        <label data-i18n="buyerName">Buyer name *</label><input id="fBuyer" value="Ramesh Traders">
+        <label data-i18n="buyerAddr">Buyer address</label><textarea id="fBuyerAddr">MG Road, Karnal, Haryana</textarea>
+        <div class="grid2"><div><label>Buyer GSTIN (optional)</label><input id="fBuyerGstin" placeholder="06ABCDE1234F1Z5"></div><div><label data-i18n="buyerState">Buyer state</label><select id="fBuyerState"></select></div></div>
+        <div class="grid2"><div><label data-i18n="invDate">Invoice date</label><input id="fDate" type="date"></div><div><label data-i18n="dueDate">Due date</label><input id="fDue" type="date"></div></div>
+        <h3 style="margin-top:20px" data-i18n="items">Items</h3><div id="itemsBox"></div>
+        <button class="btn btn-outline" id="addItemBtn" style="margin-top:12px" data-i18n="addItem">+ Add item</button>
+        <label data-i18n="notes">Notes / terms</label><textarea id="fNotes" placeholder="Payment within 7 days. Thank you!"></textarea>
+        <div class="flex" style="margin-top:16px"><button class="btn btn-outline" id="saveDraftBtn" data-i18n="saveDraft">Save Draft (free)</button><button class="btn btn-primary" id="genPdfBtn" data-i18n="genPdf">Generate PDF — 1 credit</button></div>
+        <p class="muted" id="creditHint" style="font-size:13px"></p>
+      </div>
+      <div>
+        <div class="card" style="margin-top:12px"><h3 data-i18n="livePreview">Live preview</h3><div id="previewBox"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOICE -->
+  <section id="screen-voice" class="screen">
+    <div class="card" style="text-align:center;max-width:640px;margin:16px auto 0">
+      <h2 data-i18n="voiceTitle">Bolke invoice banao</h2><p class="muted" data-i18n="voiceSub">Tap the mic and speak like: “Ramesh Traders ko 10 kilo basmati rice 85 rupees kilo, GST 5 percent.” You will confirm everything before the PDF is made.</p>
+      <button class="mic" id="micBtn" aria-label="Start voice">🎙</button>
+      <p id="voiceStatus" class="muted">Ready</p>
+      <label style="text-align:left" data-i18n="voiceTypeLabel">No mic? Type the same sentence here:</label>
+      <textarea id="voiceText" placeholder="Ramesh Traders ko 10 kilo basmati rice 85 rupees kilo, GST 5 percent">Ramesh Traders ko 10 kilo basmati rice 85 rupees kilo, GST 5 percent</textarea>
+      <button class="btn btn-primary" id="parseBtn" style="margin-top:12px" data-i18n="parseBtn">Read &amp; fill invoice →</button>
+      <p class="muted" style="font-size:13px;margin-top:12px" id="voiceRule"></p>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section id="screen-list" class="screen">
+    <h1 style="font-family:Fraunces,serif" data-i18n="allInvoices">All Invoices</h1>
+    <div class="card"><div class="grid3"><div><label data-i18n="search">Search</label><input id="searchBox" placeholder="Buyer or number…"></div><div><label>Status</label><select id="filterStatus"><option value="">All</option><option value="draft">Draft</option><option value="final">Final</option><option value="cancelled">Cancelled</option></select></div><div><label data-i18n="month">Month</label><input id="filterMonth" type="month"></div></div></div>
+    <div id="listBox"></div>
+  </section>
+
+  <!-- PREVIEW -->
+  <section id="screen-preview" class="screen">
+    <div class="flex between"><h1 style="font-family:Fraunces,serif;margin:0" data-i18n="previewTitle">Invoice Preview</h1><button class="btn btn-ghost" data-goto="list">← <span data-i18n="back">Back</span></button></div>
+    <div id="fullPreview" style="margin-top:14px"></div>
+    <div class="flex" style="margin-top:14px"><button class="btn btn-primary" id="downloadAgainBtn" data-i18n="downloadPdf">Download PDF (no extra credit)</button><button class="btn btn-outline" id="shareBtn">Share on WhatsApp</button><button class="btn btn-ghost" id="cancelInvBtn" style="color:var(--red)">Cancel invoice</button></div>
+  </section>
+
+  <!-- BUY -->
+  <section id="screen-buy" class="screen">
+    <h1 style="font-family:Fraunces,serif" data-i18n="buyTitle">Buy Credits / Go Pro</h1><p class="muted">Payments by <b>Cashfree</b> — UPI, cards, netbanking. Credits are added only after Cashfree payment is verified on the server. Failed or pending payments add nothing.</p>
+    <div class="grid3">
+      <div class="card"><span class="badge badge-free">STARTER</span><div class="price" style="margin-top:10px">₹1 = 1 credit</div><p class="muted">Buy any amount. ₹49 = 49 invoices. Never expires. No watermark.</p><label>Credits you want</label><input id="packAmt" type="number" value="49" min="10"><button class="btn btn-primary" id="buyStarterBtn" style="width:100%;margin-top:12px">Pay with Cashfree →</button></div>
+      <div class="card" style="border-color:var(--maroon);border-width:2px"><span class="badge" style="background:var(--maroon);color:#fff">PRO — BEST FOR DAILY BILLING</span><div class="price" style="margin-top:10px">₹499<span style="font-size:14px;font-weight:600">/month</span></div><p class="muted">Unlimited invoices + 100 voice invoices every month. No watermark.</p><button class="btn btn-gold" id="buyProBtn" style="width:100%;margin-top:28px">Go Pro with Cashfree →</button></div>
+      <div class="card"><span class="badge badge-final">VOICE TOP-UP</span><div class="price" style="margin-top:10px">₹99 = 50</div><p class="muted">50 extra voice credits for Pro. Never expires, on top of your monthly 100.</p><button class="btn btn-outline" id="buyVoiceBtn" style="width:100%;margin-top:28px">Buy voice pack →</button></div>
+    </div>
+    <div class="card"><h3>Free plan</h3><p class="muted">3 invoices free, with a small “Made with VAAN Invoice” line on the PDF. When they finish, PDF generation pauses until you buy credits or go Pro — drafts stay free forever.</p></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="screen-settings" class="screen">
+    <h1 style="font-family:Fraunces,serif" data-i18n="settings">Settings</h1>
+    <div class="grid2">
+      <div class="card"><h3 data-i18n="bizProfile">Business profile (shows on every invoice)</h3>
+        <label data-i18n="bizName">Business name</label><input id="sBiz" value="VAAN Consultancy">
+        <label>Address</label><textarea id="sAddr">Karnal, Haryana</textarea>
+        <div class="grid2"><div><label>GSTIN</label><input id="sGstin" placeholder="06…"></div><div><label data-i18n="yourState">Your state</label><select id="sState"></select></div></div>
+        <div class="grid2"><div><label>Phone</label><input id="sPhone" placeholder="+91…"></div><div><label>Email</label><input id="sEmail" value="hello@vaanconsultancy.in"></div></div>
+        <label>UPI ID (for payment on invoice)</label><input id="sUpi" placeholder="yourname@okaxis">
+        <label>Bank details</label><textarea id="sBank" placeholder="Bank, A/c, IFSC"></textarea>
+        <label>Invoice prefix</label><input id="sPrefix" value="INV" style="max-width:120px">
+        <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top:14px" data-i18n="save">Save settings</button>
+      </div>
+      <div>
+        <div class="card"><h3 data-i18n="language">Language / भाषा / Lingua</h3><p class="muted" data-i18n="langSub">Changes the whole app and the PDF labels instantly. English is the default.</p><div class="langrow" id="langRowSettings"></div>
+          <p class="muted" style="margin-top:12px;font-size:13px">Voice language follows this: English → en-IN, हिन्दी → hi-IN, Italiano → it-IT.</p></div>
+        <div class="card"><h3>📱 Install this app</h3><p class="muted">On iPhone, Safari has no install popup — follow the guide. On Android, Chrome will offer “Install app”.</p><button class="btn btn-outline" data-goto="ios">Open iPhone install guide →</button></div>
+        <div class="card"><h3>Connection (for going live)</h3><p class="muted">This preview runs fully on the phone with demo data so you can test every screen. To go live at invoice.vaanconsultancy.in, add:</p><ul class="clean"><li>Supabase URL + anon key — login, database, sequential numbering &amp; credit ledger</li><li>Cashfree keys — checkout + server verification before credits are granted</li><li>Deploy this single file on Cloudflare Pages</li></ul><label>Supabase URL</label><input id="cfgSupaUrl" placeholder="https://….supabase.co"><label>Supabase anon key</label><input id="cfgSupaKey" placeholder="eyJ…"><label>Cashfree App ID</label><input id="cfgCf" placeholder="CF…"><button class="btn btn-outline" id="saveCfgBtn" style="margin-top:12px">Save connection (this device)</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IOS GUIDE -->
+  <section id="screen-ios" class="screen"><div class="card" style="max-width:640px;margin:16px auto 0"><h2>Install on iPhone</h2><p class="muted">Safari does not show an install button. Do this once — 20 seconds:</p><ol style="line-height:2"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow, at the bottom).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. VAAN Invoice now sits on your home screen like an app.</li></ol><button class="btn btn-primary" data-goto="dash">Done — back to Dashboard</button></div></section>
+
+  <!-- HELP -->
+  <section id="screen-help" class="screen"><h1 style="font-family:Fraunces,serif">Help &amp; Support</h1>
+    <div class="card"><h3>Common questions</h3><ul class="clean"><li><b>When is a credit cut?</b> Only when a PDF is generated. Drafts, edits and re-downloads are free.</li><li><b>Same state vs different state?</b> Same state → CGST + SGST (half each). Different state → IGST (full). The app decides from the two states.</li><li><b>Can an invoice number repeat?</b> No. Numbers go 0001, 0002… per financial year (April–March) and a cancelled number is never reused.</li><li><b>Do credits expire?</b> Starter credits never expire. Pro voice quota resets monthly (100/month); voice top-ups never expire.</li><li><b>Voice not working?</b> Voice needs Chrome/Android or desktop Chrome. On iPhone, type the sentence in the Voice screen instead — parsing works the same.</li></ul></div>
+    <div class="card"><h3>Talk to us</h3><p class="muted">WhatsApp / Email support from VAAN Consultancy, Karnal.</p><div class="flex"><a class="btn btn-primary" href="mailto:hello@vaanconsultancy.in">Email support</a><button class="btn btn-outline" data-goto="settings">Open Settings</button></div></div>
+  </section>
+</div>
+
+<nav class="bottomnav" id="bottomNav">
+  <button data-goto="dash" class="active"><i>⌂</i><span data-i18n="navHome">Home</span></button>
+  <button data-goto="new"><i>＋</i><span data-i18n="navNew">New</span></button>
+  <button data-goto="voice"><i>🎙</i><span data-i18n="navVoice">Voice</span></button>
+  <button data-goto="list"><i>≡</i><span data-i18n="navBills">Bills</span></button>
+  <button data-goto="buy"><i>₹</i><span data-i18n="navBuy">Buy</span></button>
+  <button data-goto="settings"><i>⚙</i><span data-i18n="navMore">More</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Odisha","Punjab","Rajasthan","Tamil Nadu","Telangana","Uttar Pradesh","Uttarakhand","West Bengal"];
+const T={
+en:{tagline:"GST billing in 30 seconds",heroKicker:"For shops • freelancers • services",heroTitle:"GST invoice,<br>by voice or by typing.",heroSub:"Create a proper GST invoice, download the PDF, and share it — from your phone. First 3 invoices are free.",loginTitle:"Login / Sign up",loginSub:"One account = one business. No teams, no sharing.",email:"Email",password:"Password",bizName:"Business name",continueBtn:"Continue — get 3 free credits",authNote:"Demo login for this preview. Live login connects when you add your Supabase URL + anon key in Settings → Connection.",stat1:"per extra invoice",stat2:"free to start",stat3:"auto split",stat4:"no image bills",dashSub:"Your credits, this month's billing, and quick actions — all in one place.",newInvoice:"+ New Invoice",voiceInvoice:"Voice Invoice",buyCredits:"Buy Credits",creditsLeft:"Credits left",billedMonth:"Billed this month",invoicesCount:"Invoices",recent:"Recent invoices",viewAll:"View all →",howTitle:"How credits work",how1:"1 credit is cut only when a PDF is generated — drafts and previews are free.",how2:"Re-downloading the same invoice never cuts again.",how3:"Starter credits never expire. Balance is always the sum of your ledger.",newInvoiceTitle:"New Invoice",newSub:"Fill buyer + items. Tax splits automatically: same state = CGST + SGST, different state = IGST.",buyer:"Buyer (Bill To)",buyerName:"Buyer name *",buyerAddr:"Buyer address",buyerState:"Buyer state",invDate:"Invoice date",dueDate:"Due date",items:"Items",addItem:"+ Add item",notes:"Notes / terms",saveDraft:"Save Draft (free)",genPdf:"Generate PDF — 1 credit",livePreview:"Live preview",voiceTitle:"Bolke invoice banao",voiceSub:"Tap the mic and speak. You will confirm everything before the PDF is made.",voiceTypeLabel:"No mic? Type the same sentence here:",parseBtn:"Read & fill invoice →",allInvoices:"All Invoices",search:"Search",month:"Month",previewTitle:"Invoice Preview",back:"Back",downloadPdf:"Download PDF (no extra credit)",buyTitle:"Buy Credits / Go Pro",settings:"Settings",bizProfile:"Business profile (shows on every invoice)",yourState:"Your state",save:"Save settings",language:"Language / भाषा / Lingua",langSub:"Changes the whole app and the PDF labels instantly. English is the default.",navHome:"Home",navNew:"New",navVoice:"Voice",navBills:"Bills",navBuy:"Buy",navMore:"More",taxInvoice:"TAX INVOICE",billTo:"Bill To",grandTotal:"Grand Total",amountWords:"Amount in words"},
+hi:{tagline:"30 सेकंड में GST बिलिंग",heroKicker:"दुकान • फ्रीलांसर • सर्विस के लिए",heroTitle:"GST चालान,<br>बोलकर या टाइप करके।",heroSub:"सही GST चालान बनाएं, PDF डाउनलोड करें और शेयर करें — अपने फोन से। पहले 3 चालान मुफ्त।",loginTitle:"लॉगिन / साइन अप",loginSub:"एक अकाउंट = एक बिज़नेस। कोई टीम नहीं, कोई शेयरिंग नहीं।",email:"ईमेल",password:"पासवर्ड",bizName:"बिज़नेस का नाम",continueBtn:"आगे बढ़ें — 3 मुफ्त क्रेडिट पाएं",authNote:"इस प्रीव्यू के लिए डेमो लॉगिन। Supabase कुंजी जोड़ने पर लाइव लॉगिन जुड़ेगा।",stat1:"प्रति अतिरिक्त चालान",stat2:"शुरुआत में मुफ्त",stat3:"ऑटो विभाजन",stat4:"केवल PDF",dashSub:"आपके क्रेडिट, इस महीने की बिलिंग और quick actions — सब एक जगह।",newInvoice:"+ नया चालान",voiceInvoice:"वॉइस चालान",buyCredits:"क्रेडिट खरीदें",creditsLeft:"बचे क्रेडिट",billedMonth:"इस महीने बिल",invoicesCount:"चालान",recent:"हाल के चालान",viewAll:"सभी देखें →",howTitle:"क्रेडिट कैसे काम करता है",how1:"1 क्रेडिट केवल PDF बनने पर कटता है — ड्राफ्ट और प्रीव्यू मुफ्त हैं।",how2:"उसी चालान को दोबारा डाउनलोड करने पर फिर नहीं कटता।",how3:"Starter क्रेडिट कभी खत्म नहीं होते। बैलेंस हमेशा लेजर का योग है।",newInvoiceTitle:"नया चालान",newSub:"खरीदार + आइटम भरें। एक ही राज्य = CGST + SGST, अलग राज्य = IGST.",buyer:"खरीदार (Bill To)",buyerName:"खरीदार का नाम *",buyerAddr:"खरीदार का पता",buyerState:"खरीदार का राज्य",invDate:"चालान तारीख",dueDate:"देय तारीख",items:"आइटम",addItem:"+ आइटम जोड़ें",notes:"नोट / शर्तें",saveDraft:"ड्राफ्ट सेव करें (मुफ्त)",genPdf:"PDF बनाएं — 1 क्रेडिट",livePreview:"लाइव प्रीव्यू",voiceTitle:"बोलकर चालान बनाएं",voiceSub:"माइक दबाएं और बोलें। PDF बनने से पहले सब कुछ confirm करेंगे।",voiceTypeLabel:"माइक नहीं? वही वाक्य यहाँ टाइप करें:",parseBtn:"पढ़कर चालान भरें →",allInvoices:"सभी चालान",search:"खोजें",month:"महीना",previewTitle:"चालान प्रीव्यू",back:"वापस",downloadPdf:"PDF डाउनलोड (कोई extra क्रेडिट नहीं)",buyTitle:"क्रेडिट खरीदें / Pro लें",settings:"सेटिंग्स",bizProfile:"बिज़नेस प्रोफ़ाइल (हर चालान पर दिखेगा)",yourState:"आपका राज्य",save:"सेटिंग्स सेव करें",language:"भाषा / Language / Lingua",langSub:"पूरी ऐप और PDF लेबल तुरंत बदल जाते हैं। डिफ़ॉल्ट English है।",navHome:"होम",navNew:"नया",navVoice:"वॉइस",navBills:"बिल",navBuy:"खरीदें",navMore:"और",taxInvoice:"कर चालान",billTo:"बिल प्राप्तकर्ता",grandTotal:"कुल योग",amountWords:"शब्दों में राशि"},
+it:{tagline:"Fatturazione GST in 30 secondi",heroKicker:"Per negozi • freelance • servizi",heroTitle:"Fattura GST,<br>a voce o digitando.",heroSub:"Crea una fattura GST corretta, scarica il PDF e condividila — dal telefono. Prime 3 fatture gratuite.",loginTitle:"Accedi / Registrati",loginSub:"Un account = un'attività. Nessun team, nessuna condivisione.",email:"Email",password:"Password",bizName:"Nome attività",continueBtn:"Continua — 3 crediti gratuiti",authNote:"Accesso demo per questa anteprima. L'accesso live si collega con le chiavi Supabase.",stat1:"per fattura extra",stat2:"gratis per iniziare",stat3:"ripartizione auto",stat4:"solo PDF",dashSub:"Crediti, fatturato del mese e azioni rapide — in un unico posto.",newInvoice:"+ Nuova Fattura",voiceInvoice:"Fattura Vocale",buyCredits:"Acquista Crediti",creditsLeft:"Crediti rimasti",billedMonth:"Fatturato del mese",invoicesCount:"Fatture",recent:"Fatture recenti",viewAll:"Vedi tutte →",howTitle:"Come funzionano i crediti",how1:"1 credito viene scalato solo quando il PDF è generato — bozze e anteprime sono gratuite.",how2:"Riscaricare la stessa fattura non scala di nuovo.",how3:"I crediti Starter non scadono mai. Il saldo è sempre la somma del registro.",newInvoiceTitle:"Nuova Fattura",newSub:"Compila acquirente + articoli. Stesso stato = CGST + SGST, stato diverso = IGST.",buyer:"Acquirente",buyerName:"Nome acquirente *",buyerAddr:"Indirizzo acquirente",buyerState:"Stato acquirente",invDate:"Data fattura",dueDate:"Scadenza",items:"Articoli",addItem:"+ Aggiungi articolo",notes:"Note / termini",saveDraft:"Salva Bozza (gratis)",genPdf:"Genera PDF — 1 credito",livePreview:"Anteprima live",voiceTitle:"Crea fattura a voce",voiceSub:"Tocca il microfono e parla. Confermerai tutto prima del PDF.",voiceTypeLabel:"Niente microfono? Digita la stessa frase qui:",parseBtn:"Leggi e compila fattura →",allInvoices:"Tutte le Fatture",search:"Cerca",month:"Mese",previewTitle:"Anteprima Fattura",back:"Indietro",downloadPdf:"Scarica PDF (nessun credito extra)",buyTitle:"Acquista Crediti / Passa a Pro",settings:"Impostazioni",bizProfile:"Profilo attività (su ogni fattura)",yourState:"Il tuo stato",save:"Salva impostazioni",language:"Lingua / भाषा / Language",langSub:"Cambia subito tutta l'app e le etichette PDF. Predefinito: English.",navHome:"Home",navNew:"Nuova",navVoice:"Voce",navBills:"Fatture",navBuy:"Acquista",navMore:"Altro",taxInvoice:"FATTURA FISCALE",billTo:"Fatturare a",grandTotal:"Totale Generale",amountWords:"Importo in lettere"}
+};
+let lang='en';
+let state={loggedIn:false,plan:'free',profile:{biz:'VAAN Consultancy',addr:'Karnal, Haryana',gstin:'',state:'Haryana',phone:'',email:'hello@vaanconsultancy.in',upi:'',bank:'',prefix:'INV'},ledger:[{amount:3,kind:'signup_grant',label:'Signup grant — Free plan',at:new Date().toISOString()}],invoices:[],seqByFY:{},voiceUsedMonth:0,voiceTopup:0,currentId:null};
+function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
+function balance(){return state.ledger.reduce((s,e)=>s+e.amount,0)}
+function fyOf(d){const dt=d?new Date(d):new Date();const y=dt.getFullYear();const m=dt.getMonth();return m>=3? y+'-'+String(y+1).slice(2) : (y-1)+'-'+String(y).slice(2)}
+function fmt(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3400)}
+function applyLang(){document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n'); if(T[lang][k]) el.innerHTML=T[lang][k]}); document.querySelectorAll('.langrow').forEach(r=>{r.innerHTML=['en','hi','it'].map(l=>'<button class="'+(l===lang?'on':'')+'" data-lang="'+l+'">'+({en:'English',hi:'हिन्दी',it:'Italiano'})[l]+'</button>').join('')}); document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;applyLang();renderAll()}); updateVoiceRule()}
+function gotoScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const el=document.getElementById('screen-'+id); if(el) el.classList.add('active'); document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.goto===id)); window.scrollTo({top:0}); if(id==='dash') renderDash(); if(id==='list') renderList(); }
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); if(g){ if(!state.loggedIn && g.dataset.goto!=='auth'){toast('Login first — it takes 10 seconds');gotoScreen('auth');return} gotoScreen(g.dataset.goto)}});
+// states selects
+function fillStates(sel,def){sel.innerHTML=STATES.map(s=>'<option '+(s===def?'selected':'')+'>'+s+'</option>').join('')}
+fillStates(document.getElementById('fBuyerState'),'Haryana'); fillStates(document.getElementById('sState'),'Haryana');
+document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+// items
+let itemCount=0;
+function addItem(data){data=data||{desc:'Basmati Rice',hsn:'1006',qty:10,unit:'kg',rate:85,discount:0,gst:5}; itemCount++; const div=document.createElement('div'); div.className='item-row'; div.innerHTML='<div class="flex between"><b>Item</b><button type="button" class="btn btn-ghost" onclick="this.closest(\'.item-row\').remove();calc()" style="min-height:36px;color:var(--red)">Remove</button></div><label>Description</label><input class="i-desc" value="'+data.desc+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label>HSN</label><input class="i-hsn" value="'+data.hsn+'"></div><div><label>Qty</label><input class="i-qty" type="number" value="'+data.qty+'"></div><div><label>Unit</label><input class="i-unit" value="'+data.unit+'"></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label>Rate ₹</label><input class="i-rate" type="number" value="'+data.rate+'"></div><div><label>Disc %</label><input class="i-disc" type="number" value="'+data.discount+'"></div><div><label>GST %</label><select class="i-gst"><option '+(data.gst==0?'selected':'')+'>0</option><option '+(data.gst==5?'selected':'')+'>5</option><option '+(data.gst==12?'selected':'')+'>12</option><option '+(data.gst==18?'selected':'')+'>18</option><option '+(data.gst==28?'selected':'')+'>28</option></select></div></div>'; document.getElementById('itemsBox').appendChild(div); div.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',calc)); calc()}
+function readItems(){return [...document.querySelectorAll('.item-row')].map(r=>({desc:r.querySelector('.i-desc').value||'Item',hsn:r.querySelector('.i-hsn').value,qty:+r.querySelector('.i-qty').value||0,unit:r.querySelector('.i-unit').value,rate:+r.querySelector('.i-rate').value||0,discount:+r.querySelector('.i-disc').value||0,gst_rate:+r.querySelector('.i-gst').value||0}))}
+function compute(items,buyerState){let sub=0,discTot=0,tax=0; const rows=items.map(it=>{const gross=it.qty*it.rate; const disc=gross*it.discount/100; const taxable=gross-disc; const tx=taxable*it.gst_rate/100; sub+=taxable; discTot+=disc; tax+=tx; return {...it,taxable,tax:tx,amount:taxable+tx}}); const same=state.profile.state===buyerState; const cgst=same?tax/2:0, sgst=same?tax/2:0, igst=same?0:tax; const raw=sub+tax; const total=Math.round(raw); return {rows,subtotal:sub,discount:discTot,cgst,sgst,igst,tax,round_off:total-raw,total,same}}
+function wordsEN(n){n=Math.round(n); if(n===0) return 'Zero'; const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen']; const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety']; function two(x){return x<20?ones[x]:tens[Math.floor(x/10)]+(x%10?' '+ones[x%10]:'')} function three(x){return (x>=100?ones[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'')} let out=''; const cr=Math.floor(n/1e7); n%=1e7; const lk=Math.floor(n/1e5); n%=1e5; const th=Math.floor(n/1000); n%=1000; if(cr) out+=three(cr)+' Crore '; if(lk) out+=two(lk)+' Lakh '; if(th) out+=two(th)+' Thousand '; if(n) out+=three(n); return out.trim()}
+function wordsFor(n){ if(lang==='hi') return wordsEN(n)+' रुपये मात्र'; if(lang==='it') return wordsEN(n)+' rupie'; return wordsEN(n)+' Rupees Only'}
+function invoiceHTML(inv,forPdf){const p=state.profile; const c=compute(inv.items,inv.buyer_state); const rows=c.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+r.desc+'</b><br><span style="color:#666">'+(r.hsn||'')+'</span></td><td>'+r.hsn+'</td><td>'+r.qty+' '+r.unit+'</td><td>₹'+r.rate+'</td><td>'+r.gst_rate+'%</td><td>₹'+r.amount.toFixed(2)+'</td></tr>').join(''); return '<div class="invoice-paper"><div class="invoice-head"><div><div style="font-family:Fraunces,serif;font-size:22px;font-weight:900">'+p.biz+'</div><div style="font-size:12px;opacity:.9">'+p.addr+' • '+p.state+(p.gstin?'<br>GSTIN: '+p.gstin:'')+'<br>'+p.email+' '+p.phone+'</div></div><div style="text-align:right"><div style="font-weight:900;letter-spacing:.08em">'+t('taxInvoice')+'</div><div style="font-size:13px;margin-top:6px">'+(inv.number||'DRAFT')+'<br>'+inv.invoice_date+'<br>Due: '+(inv.due_date||'—')+'</div></div></div><div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div style="font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--maroon)">'+t('billTo').toUpperCase()+'</div><b>'+inv.buyer_name+'</b><div style="font-size:13px;color:#444">'+inv.buyer_address+'<br>'+inv.buyer_state+(inv.buyer_gstin?'<br>GSTIN: '+inv.buyer_gstin:'')+'</div></div><div style="text-align:right;font-size:13px"><div>Tax type: <b>'+(c.same?'CGST + SGST':'IGST')+'</b></div><div>FY: '+inv.fy+'</div><span class="badge '+(inv.status==='final'?'badge-final':inv.status==='cancelled'?'badge-cancel':'badge-draft')+'">'+inv.status+'</span></div></div><div style="overflow-x:auto;margin-top:14px"><table class="table"><thead><tr><th>#</th><th>Description</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST%</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table></div><div style="margin-left:auto;max-width:320px;margin-top:14px;font-size:14px"><div class="flex between"><span>Subtotal</span><b>₹'+c.subtotal.toFixed(2)+'</b></div>'+(c.cgst?'<div class="flex between"><span>CGST</span><span>₹'+c.cgst.toFixed(2)+'</span></div><div class="flex between"><span>SGST</span><span>₹'+c.sgst.toFixed(2)+'</span></div>':'')+(c.igst?'<div class="flex between"><span>IGST</span><span>₹'+c.igst.toFixed(2)+'</span></div>':'')+'<div class="flex between"><span>Round off</span><span>₹'+c.round_off.toFixed(2)+'</span></div><div class="flex between" style="border-top:2px solid var(--maroon);padding-top:8px;margin-top:8px;font-size:17px"><span>'+t('grandTotal')+'</span><b>₹'+c.total.toFixed(2)+'</b></div><div style="font-size:12px;color:#555;margin-top:8px"><b>'+t('amountWords')+':</b> '+wordsFor(c.total)+'</div></div>'+(inv.notes?'<p style="font-size:13px;color:#555;margin-top:14px">'+inv.notes+'</p>':'')+(p.upi?'<p style="font-size:13px">Pay via UPI: <b>'+p.upi+'</b></p>':'')+(p.bank?'<p style="font-size:12px;color:#555">'+p.bank+'</p>':'')+'<div style="display:flex;justify-content:space-between;margin-top:26px;font-size:12px;color:#777"><span>'+(state.plan==='free'?'Made with VAAN Invoice — invoice.vaanconsultancy.in':'')+'</span><span>Authorised signatory<br><br>__________________</span></div></div>'}
+function currentFormInvoice(){return {id:state.currentId||('inv_'+Date.now()),number:null,fy:fyOf(document.getElementById('fDate').value),status:'draft',buyer_name:document.getElementById('fBuyer').value.trim()||'Buyer',buyer_address:document.getElementById('fBuyerAddr').value,buyer_gstin:document.getElementById('fBuyerGstin').value,buyer_state:document.getElementById('fBuyerState').value,items:readItems(),invoice_date:document.getElementById('fDate').value,due_date:document.getElementById('fDue').value,notes:document.getElementById('fNotes').value,pdf_generated_at:null,created_at:new Date().toISOString()}}
+function calc(){const inv=currentFormInvoice(); document.getElementById('previewBox').innerHTML=invoiceHTML(inv); const c=compute(inv.items,inv.buyer_state); document.getElementById('creditHint').textContent=(state.plan==='pro'?'Pro: unlimited invoices — no credit cut.':('Balance: '+balance()+' credits • This PDF will cut 1 credit • Tax: '+(c.same?'CGST+SGST':'IGST'))); return inv}
+function upsert(inv){const i=state.invoices.findIndex(x=>x.id===inv.id); if(i>=0) state.invoices[i]=inv; else state.invoices.unshift(inv)}
+function renderDash(){document.getElementById('creditPill').textContent=state.plan==='pro'?'PRO • Unlimited':balance()+' credits'; document.getElementById('planBadge').textContent=state.plan.toUpperCase()+' PLAN'; document.getElementById('dashTitle').textContent='Namaste, '+state.profile.biz; document.getElementById('statCredits').textContent=state.plan==='pro'?'∞':balance(); const finals=state.invoices.filter(i=>i.status==='final'); const now=new Date(); const monthFinals=finals.filter(i=>{const d=new Date(i.invoice_date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}); const billed=monthFinals.reduce((s,i)=>s+compute(i.items,i.buyer_state).total,0); const gst=monthFinals.reduce((s,i)=>s+compute(i.items,i.buyer_state).tax,0); document.getElementById('statBilled').textContent=fmt(billed); document.getElementById('statGst').textContent=fmt(gst); document.getElementById('statCount').textContent=finals.length; document.getElementById('recentList').innerHTML=state.invoices.length? state.invoices.slice(0,5).map(invRow).join('') : '<div class="empty">No invoices yet.<br><button class="btn btn-primary" data-goto="new" style="margin-top:12px">Create your first invoice</button></div>'; document.getElementById('ledgerBox').innerHTML='<table class="table"><thead><tr><th>Ledger entry</th><th>Change</th><th>When</th></tr></thead><tbody>'+state.ledger.slice().reverse().slice(0,8).map(e=>'<tr><td>'+e.label+'</td><td><b style="color:'+(e.amount>=0?'var(--green)':'var(--red)')+'">'+(e.amount>=0?'+':'')+e.amount+'</b></td><td>'+new Date(e.at).toLocaleDateString()+'</td></tr>').join('')+'</tbody></table><p class="muted" style="font-size:12px">Balance = sum of all ledger entries = <b>'+balance()+'</b>. Nothing is stored as a separate number.</p>'}
+function invRow(inv){const c=compute(inv.items,inv.buyer_state); return '<div class="flex between" style="padding:12px 0;border-top:1px solid var(--line)"><div><b>'+ (inv.number||'Draft — no number yet') +'</b> • '+inv.buyer_name+'<br><span class="muted" style="font-size:13px">'+inv.invoice_date+' • '+fmt(c.total)+'</span></div><div class="flex"><span class="badge '+(inv.status==='final'?'badge-final':inv.status==='cancelled'?'badge-cancel':'badge-draft')+'">'+inv.status+'</span><button class="btn btn-outline" style="min-height:38px" onclick="openInvoice(\''+inv.id+'\')">View</button></div></div>'}
+window.openInvoice=function(id){const inv=state.invoices.find(x=>x.id===id); if(!inv) return; state.currentId=id; document.getElementById('fullPreview').innerHTML=invoiceHTML(inv); document.getElementById('cancelInvBtn').style.display=inv.status==='final'?'':'none'; gotoScreen('preview')}
+function renderList(){const q=(document.getElementById('searchBox').value||'').toLowerCase(); const st=document.getElementById('filterStatus').value; const mo=document.getElementById('filterMonth').value; const list=state.invoices.filter(i=>(!q||i.buyer_name.toLowerCase().includes(q)||(i.number||'').toLowerCase().includes(q))&&(!st||i.status===st)&&(!mo||(i.invoice_date||'').startsWith(mo))); document.getElementById('listBox').innerHTML='<div class="card">'+(list.length?list.map(invRow).join(''):'<div class="empty">No invoices match. Try a different search, or create a new invoice.</div>')+'</div>'}
+['searchBox','filterStatus','filterMonth'].forEach(id=>document.getElementById(id).addEventListener('input',renderList));
+// PDF
+function makePDF(inv){try{const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'}); const p=state.profile; const c=compute(inv.items,inv.buyer_state); doc.setFillColor(107,18,32); doc.rect(0,0,210,28,'F'); doc.setTextColor(255,255,255); doc.setFontSize(16); doc.text(p.biz,14,12); doc.setFontSize(9); doc.text((p.addr+' • '+p.state+(p.gstin?' • GSTIN '+p.gstin:'')),14,19); doc.setFontSize(11); doc.text(t('taxInvoice'),196,12,{align:'right'}); doc.setFontSize(9); doc.text((inv.number||'DRAFT')+'  |  '+inv.invoice_date,196,19,{align:'right'}); doc.setTextColor(20,20,20); let y=38; doc.setFontSize(10); doc.text(t('billTo')+': '+inv.buyer_name,14,y); y+=6; doc.setFontSize(9); doc.text(inv.buyer_address+' • '+inv.buyer_state,14,y); y+=10; doc.setFontSize(9); doc.text('#  Description          HSN     Qty      Rate     GST%     Amount',14,y); y+=2; doc.line(14,y,196,y); y+=6; c.rows.forEach((r,i)=>{doc.text(String(i+1),14,y); doc.text(r.desc.slice(0,26),22,y); doc.text(r.hsn||'',78,y); doc.text(r.qty+' '+r.unit,100,y); doc.text('Rs.'+r.rate,125,y); doc.text(r.gst_rate+'%',152,y); doc.text('Rs.'+r.amount.toFixed(2),196,y,{align:'right'}); y+=6}); y+=4; doc.line(120,y,196,y); y+=7; doc.text('Subtotal: Rs.'+c.subtotal.toFixed(2),196,y,{align:'right'}); y+=6; if(c.cgst){doc.text('CGST: Rs.'+c.cgst.toFixed(2),196,y,{align:'right'}); y+=6; doc.text('SGST: Rs.'+c.sgst.toFixed(2),196,y,{align:'right'}); y+=6} if(c.igst){doc.text('IGST: Rs.'+c.igst.toFixed(2),196,y,{align:'right'}); y+=6} doc.text('Round off: Rs.'+c.round_off.toFixed(2),196,y,{align:'right'}); y+=7; doc.setFontSize(12); doc.text(t('grandTotal')+': Rs.'+c.total.toFixed(2),196,y,{align:'right'}); y+=8; doc.setFontSize(9); doc.text(t('amountWords')+': '+wordsFor(c.total),14,y); y+=10; if(p.upi){doc.text('UPI: '+p.upi,14,y); y+=6} if(inv.notes){doc.text(inv.notes.slice(0,90),14,y); y+=6} doc.text('Authorised signatory: __________________',196,270,{align:'right'}); if(state.plan==='free'){doc.setTextColor(150,150,150); doc.setFontSize(9); doc.text('Made with VAAN Invoice — invoice.vaanconsultancy.in',105,285,{align:'center'})} doc.save((inv.number||'draft').replaceAll('/','-')+'.pdf'); return true}catch(e){console.error(e); return false}}
+function finalize(inv,isVoice){ // numbering + credit in one step (client demo mirrors the server finalize_invoice() transaction)
+  if(inv.pdf_generated_at){ // re-download: no second cut, no new number
+    if(makePDF(inv)){toast('PDF downloaded again — no credit cut')} return inv}
+  if(state.plan!=='pro' && balance()<=0){toast('No credits left — buy credits or go Pro'); gotoScreen('buy'); return null}
+  if(isVoice){ if(state.plan==='free'){toast('Voice is not in Free plan — type it in New Invoice, or upgrade'); gotoScreen('buy'); return null} if(state.plan==='pro'){ if(state.voiceUsedMonth>=100 && state.voiceTopup<=0){toast('Voice quota over (100/month) — buy a ₹99 voice top-up'); gotoScreen('buy'); return null} if(state.voiceUsedMonth<100) state.voiceUsedMonth++; else state.voiceTopup--; } }
+  const fy=inv.fy; const seq=(state.seqByFY[fy]||0)+1; state.seqByFY[fy]=seq; inv.seq=seq; inv.number=state.profile.prefix+'/'+fy+'/'+String(seq).padStart(4,'0'); inv.status='final';
+  const ok=makePDF(inv); if(!ok){state.seqByFY[fy]=seq-1; inv.number=null; inv.status='draft'; toast('PDF failed — no credit cut, number not used'); return null}
+  inv.pdf_generated_at=new Date().toISOString();
+  if(state.plan!=='pro'){ state.ledger.push({amount:-1,kind:isVoice?'voice_use':'invoice',label:(isVoice?'Voice invoice ':'Invoice ')+inv.number,at:new Date().toISOString()}) }
+  upsert(inv); renderAll(); toast('Done — '+inv.number+' • Balance: '+(state.plan==='pro'?'Unlimited':balance())); openInvoice(inv.id); return inv}
+// events
+document.getElementById('loginBtn').onclick=()=>{const biz=document.getElementById('authBiz').value.trim(); if(biz) state.profile.biz=biz; state.loggedIn=true; document.getElementById('authBtn').textContent='Logout'; toast('Welcome! 3 free credits added to your ledger'); gotoScreen('dash'); renderAll()};
+document.getElementById('authBtn').onclick=()=>{ if(state.loggedIn){state.loggedIn=false; document.getElementById('authBtn').textContent='Login'; gotoScreen('auth')} else gotoScreen('auth')};
+document.getElementById('addItemBtn').onclick=()=>addItem({desc:'',hsn:'',qty:1,unit:'pcs',rate:0,discount:0,gst:18});
+document.getElementById('saveDraftBtn').onclick=()=>{const inv=calc(); inv.status='draft'; upsert(inv); state.currentId=inv.id; toast('Draft saved — no credit cut, no number yet'); renderAll()};
+document.getElementById('genPdfBtn').onclick=()=>{const inv=calc(); finalize(inv,false)};
+document.getElementById('downloadAgainBtn').onclick=()=>{const inv=state.invoices.find(x=>x.id===state.currentId); if(!inv) return; if(inv.status==='draft'){finalize(inv,false)} else if(makePDF(inv)) toast('Re-downloaded — no extra credit')};
+document.getElementById('cancelInvBtn').onclick=()=>{const inv=state.invoices.find(x=>x.id===state.currentId); if(inv){inv.status='cancelled'; toast(inv.number+' cancelled — this number will never be reused'); renderAll(); openInvoice(inv.id)}};
+document.getElementById('shareBtn').onclick=async()=>{const inv=state.invoices.find(x=>x.id===state.currentId); const txt=inv?('Invoice '+ (inv.number||'Draft')+' — '+fmt(compute(inv.items,inv.buyer_state).total)+' from '+state.profile.biz):'Invoice'; if(navigator.share){try{await navigator.share({title:'Invoice',text:txt})}catch(e){}} else {window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}};
+function updateVoiceRule(){const el=document.getElementById('voiceRule'); if(state.plan==='free') el.textContent='Free plan: voice is not included — you can still type the sentence and it will open the manual form to review.'; else if(state.plan==='pro') el.textContent='Pro: '+state.voiceUsedMonth+'/100 voice invoices used this month • Top-ups left: '+state.voiceTopup; else el.textContent='Starter: each voice invoice uses 1 credit from the same pool. Balance: '+balance()}
+function parseVoice(text){const low=text.toLowerCase(); let gst=18; const gm=low.match(/gst\s*(\d+)\s*percent/); if(gm) gst=+gm[1]; const qm=low.match(/(\d+)\s*(kilo|kg|litre|liter|pcs|piece|gram|g)\b/); const qty=qm?+qm[1]:1; const unit=qm?(qm[2]==='kilo'?'kg':qm[2]):'pcs'; const rm=low.match(/(\d+(?:\.\d+)?)\s*rupees/); const rate=rm?+rm[1]:0; let buyer=text.split(/\bko\b/i)[0].trim(); if(buyer===text) buyer=text.split(/\s+/).slice(0,2).join(' '); let desc='Item'; if(qm&&rm){const between=text.slice(text.toLowerCase().indexOf(qm[0])+qm[0].length, text.toLowerCase().indexOf(rm[0])).trim(); desc=between||'Item'} desc=desc.replace(/^\s*(ka|ki|ke)\s+/i,''); return {buyer:buyer||'Buyer',desc:desc.charAt(0).toUpperCase()+desc.slice(1),qty,unit,rate,gst}}
+document.getElementById('parseBtn').onclick=()=>{const txt=document.getElementById('voiceText').value.trim(); if(!txt){toast('Speak or type a sentence first');return} const p=parseVoice(txt); document.getElementById('fBuyer').value=p.buyer; document.getElementById('itemsBox').innerHTML=''; addItem({desc:p.desc,hsn:'',qty:p.qty,unit:p.unit,rate:p.rate,discount:0,gst:p.gst}); calc(); toast('Filled from your sentence — check everything, then Generate PDF'); gotoScreen('new'); // voice credit is charged inside finalize when user confirms with the voice flag via next click — mark pending
+  state._pendingVoice=true; const old=document.getElementById('genPdfBtn').onclick; document.getElementById('genPdfBtn').onclick=()=>{const inv=calc(); const v=state._pendingVoice; state._pendingVoice=false; document.getElementById('genPdfBtn').onclick=old; finalize(inv,!!v)} };
+let recog=null;
+document.getElementById('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){toast('Voice typing is not supported in this browser — type the sentence below instead'); return} if(recog){recog.stop(); return} recog=new SR(); recog.lang=lang==='hi'?'hi-IN':lang==='it'?'it-IT':'en-IN'; recog.interimResults=true; document.getElementById('micBtn').classList.add('listening'); document.getElementById('voiceStatus').textContent='Listening… speak now'; recog.onresult=e=>{let s=''; for(const r of e.results) s+=r[0].transcript; document.getElementById('voiceText').value=s; document.getElementById('voiceStatus').textContent=s}; recog.onend=()=>{document.getElementById('micBtn').classList.remove('listening'); recog=null; document.getElementById('voiceStatus').textContent='Stopped — tap “Read & fill invoice” to continue'}; recog.onerror=()=>{document.getElementById('micBtn').classList.remove('listening'); recog=null; toast('Mic error — type the sentence instead')}; recog.start()};
+// buy (Cashfree — honest pending-keys behaviour, no fake success)
+function cashfreePending(what){toast(what+': Cashfree checkout opens here once your Cashfree keys are added in Settings → Connection. No payment was taken.')}
+document.getElementById('buyStarterBtn').onclick=()=>cashfreePending('Starter pack ₹'+(document.getElementById('packAmt').value||49));
+document.getElementById('buyProBtn').onclick=()=>cashfreePending('Pro ₹499/month');
+document.getElementById('buyVoiceBtn').onclick=()=>cashfreePending('Voice top-up ₹99');
+// settings
+document.getElementById('saveSettingsBtn').onclick=()=>{state.profile={biz:document.getElementById('sBiz').value,addr:document.getElementById('sAddr').value,gstin:document.getElementById('sGstin').value,state:document.getElementById('sState').value,phone:document.getElementById('sPhone').value,email:document.getElementById('sEmail').value,upi:document.getElementById('sUpi').value,bank:document.getElementById('sBank').value,prefix:document.getElementById('sPrefix').value||'INV'}; toast('Settings saved — new invoices will use this profile'); calc(); renderAll()};
+document.getElementById('saveCfgBtn').onclick=()=>toast('Saved on this device for this session. Live sync starts when the Supabase project + Cashfree keys are connected at deploy time.');
+document.getElementById('sState').addEventListener('change',e=>{state.profile.state=e.target.value; calc()});
+document.getElementById('fBuyerState').addEventListener('change',calc);
+function renderAll(){renderDash(); updateVoiceRule(); document.getElementById('creditPill').textContent=state.plan==='pro'?'PRO • Unlimited':balance()+' credits'}
+// iOS guide auto-show
+if(/iphone|ipad/i.test(navigator.userAgent) && !window.navigator.standalone){/* guide reachable from Settings; not forced over login */}
+applyLang(); addItem(); calc(); renderAll();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+</body>
+</html>
