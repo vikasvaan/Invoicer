@@ -932,11 +932,11 @@ function openModal(id){ $(id).classList.add('open'); }
 function closeModal(id){ $(id).classList.remove('open'); }
 function toggleDrawer(open){ if(open) toggleChat(false); $('drawer').classList.toggle('open', open); }
 function goHome(e){ if(e) e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); return false; }
-async function fnFetch(url, body){
+async function fnFetch(url, body, authToken){
   const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 7000);
   try{
     const r = await fetch(url, { method:'POST', signal:ctl.signal,
-      headers:{ 'Content-Type':'application/json', 'apikey':CONFIG.SUPABASE_PUBLISHABLE_KEY, 'Authorization':'Bearer '+CONFIG.SUPABASE_PUBLISHABLE_KEY },
+      headers:{ 'Content-Type':'application/json', 'apikey':CONFIG.SUPABASE_PUBLISHABLE_KEY, 'Authorization':'Bearer '+(authToken || CONFIG.SUPABASE_PUBLISHABLE_KEY) },
       body: JSON.stringify(body||{}) });
     clearTimeout(to); if(!r.ok) throw new Error('fn '+r.status); return await r.json();
   }catch(e){ clearTimeout(to); throw e; }
@@ -1567,7 +1567,15 @@ async function startCheckout(kind, presetAmt){
   $('payActions').innerHTML = '';
   openModal('payModal');
   let order = null;
-  try{ order = await fnFetch(CONFIG.FN.createOrder, { kind, amount: amt, plan: state.plan }); }catch(e){ order = null; }
+  try{
+    // cashfree-order needs the USER's login token (it verifies the user) and
+    // { purpose, amount, credits } — not the app's { kind, plan } shape.
+    const purpose = kind==='pro' ? 'pro_monthly' : kind==='voice' ? 'voice_topup' : 'starter_recharge';
+    const credits = kind==='voice' ? 50 : kind==='pro' ? 0 : amt;
+    let token = null;
+    try{ const s = await sb.auth.getSession(); token = s && s.data && s.data.session ? s.data.session.access_token : null; }catch(e){}
+    order = await fnFetch(CONFIG.FN.createOrder, { purpose, amount: amt, credits }, token);
+  }catch(e){ order = null; }
   if(order && order.payment_session_id && window.Cashfree){
     $('payBody').textContent = 'Opening Cashfree checkout…';
     try{ window.Cashfree({ mode:'production' }).checkout({ paymentSessionId: order.payment_session_id, redirectTarget:'_modal' }); return; }catch(e){/* fall through to retry */}
