@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0A1128" />
+<meta name="description" content="VAAN Invoicer — create beautiful GST invoices and quotations in seconds. Free template builder, voice AI, WhatsApp sharing." />
+<link rel="icon" href="data:," />
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBBMTEyOCIsImRlc2NyaXB0aW9uIjoiQ3JlYXRlIEdTVCBpbnZvaWNlcyBhbmQgcXVvdGF0aW9ucyBpbiBzZWNvbmRzIOKAlCB2b2ljZSBBSSwgV2hhdHNBcHAgc2hhcmluZywgUERGIGV4cG9ydC4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbXSwibmFtZSI6IlZBQU4gSW52b2ljZXIiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJWQUFOIEludm9pY2VyIiwic3RhcnRfdXJsIjoiLi4vaW5kZXguaHRtbCIsInRoZW1lX2NvbG9yIjoiIzBBMTEyOCJ9" />
+<title>VAAN Admin — VAAN Invoicer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --navy:#0A1128; --navy2:#101a3d; --gold:#D4AF37; --gold2:#b8912a;
+  --maroon:#4a1521; --maroon2:#5d1d2c;
+  --paper:#f7f4ec; --card:#fffdf7; --ink:#171a26; --muted:#5d6274;
+  --line:#e3dcc8; --field:#ffffff;
+  --green:#1faa55; --wa:#25D366; --insta:#E1306C; --red:#c62f3b;
+  --shadow:0 10px 30px rgba(10,17,40,.14);
+  --radius:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#070d22; --card:#101736; --ink:#f0ead6; --muted:#a7adc2;
+    --line:#2a3560; --field:#0d1430; --shadow:0 10px 30px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;overflow-x:hidden;}
+body{
+  font-family:'Inter','Noto Sans Devanagari',system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(212,175,55,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(74,21,33,.07), transparent 55%),
+    var(--paper);
+  color:var(--ink); font-size:16px; line-height:1.5;
+}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{ min-height:36px; }
+button{font-family:inherit; cursor:pointer;}
+input,select,textarea{font-family:inherit; font-size:16px; color:var(--ink);}
+h1,h2,h3,.cz{font-family:'Cinzel',serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.sig{font-family:'Dancing Script',cursive;}
+a{color:var(--gold2);}
+img{max-width:100%;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px;}
+.hidden{display:none !important;}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
+  border-radius:10px;padding:10px 18px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .12s ease, box-shadow .12s ease, background .12s ease;}
+.btn:active{transform:scale(.98);}
+.btn-gold{background:linear-gradient(180deg,#e8c95c,var(--gold));color:#231a02;box-shadow:0 4px 14px rgba(212,175,55,.35);}
+.btn-navy{background:var(--navy);color:#f5edd3;}
+.btn-maroon{background:var(--maroon);color:#ffe9c9;}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink);}
+.btn-wa{background:var(--wa);color:#06310f;}
+.btn-insta{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-sm{padding:7px 12px;font-size:13.5px;min-height:36px;}
+.btn-block{width:100%;}
+.btn[disabled]{opacity:.5;pointer-events:none;}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;
+  padding:4px 10px;border-radius:999px;background:rgba(212,175,55,.16);color:var(--gold2);border:1px solid rgba(212,175,55,.45);text-transform:uppercase;}
+.chip.green{background:rgba(31,170,85,.12);color:var(--green);border-color:rgba(31,170,85,.4);}
+.chip.red{background:rgba(198,47,59,.1);color:var(--red);border-color:rgba(198,47,59,.35);}
+.chip.grey{background:rgba(120,125,145,.12);color:var(--muted);border-color:var(--line);}
+
+/* ---------- Header ---------- */
+header.site{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(--navy) 96%, transparent);backdrop-filter:blur(8px);
+  border-bottom:2px solid var(--gold);}
+.hbar{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1120px;margin:0 auto;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f5edd3;}
+.logo-img{height:40px;width:40px;object-fit:contain;border-radius:9px;flex:0 0 40px;}
+.logo-name{font-family:'Cinzel',serif;font-weight:700;font-size:19px;letter-spacing:.03em;line-height:1;}
+.logo-name small{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.28em;color:var(--gold);margin-top:3px;}
+.hspacer{flex:1;}
+.langsel{background:#131f4a;color:#f5edd3;border:1px solid #33448a;border-radius:9px;padding:6px 8px;font-size:14px;max-width:132px;}
+.iconbtn{background:transparent;border:1px solid #33448a;color:#f5edd3;border-radius:9px;width:40px;height:40px;display:grid;place-items:center;}
+.drawer{position:fixed;inset:0;z-index:90;display:none;}
+.drawer.open{display:block;}
+.drawer .scrim{position:absolute;inset:0;background:rgba(4,7,18,.6);}
+.drawer .panel{position:absolute;top:0;right:0;height:100%;width:min(300px,84vw);background:var(--navy);color:#f5edd3;padding:20px;box-shadow:-10px 0 30px rgba(0,0,0,.4);}
+.drawer .panel a{display:block;color:#f5edd3;text-decoration:none;padding:13px 6px;border-bottom:1px solid #26336b;font-weight:600;}
+.drawer .panel a:hover{color:var(--gold);}
+
+/* ---------- Print intro ---------- */
+#printIntro{position:fixed;inset:0;z-index:200;pointer-events:none;background:radial-gradient(800px 500px at 50% 0%, #16235c, var(--navy));display:grid;place-items:start center;overflow:hidden;animation:introGone .45s ease 1.3s both;}
+@keyframes introGone{to{opacity:0;visibility:hidden;}}
+#printIntro .slot{margin-top:11vh;width:min(340px,86vw);}
+#printIntro .slotbar{height:16px;border-radius:8px;background:#05081a;border:1px solid var(--gold);position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.6);}
+#printIntro .headbar{height:7px;margin:2px 14px 0;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold),#ffe98a,var(--gold),transparent);position:relative;z-index:3;animation:headscan .8s ease-in-out 2 alternate;}
+#printIntro .paperfeed{margin:0 auto;width:88%;background:#fffdf4;color:#22242e;border-radius:0 0 6px 6px;padding:20px 18px 26px;position:relative;
+  box-shadow:0 24px 40px rgba(0,0,0,.45);animation:feed 1.05s cubic-bezier(.2,.8,.3,1) both;overflow:hidden;}
+#printIntro .paperfeed .wm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:64px;font-weight:700;color:rgba(212,175,55,.16);letter-spacing:.14em;transform:rotate(-18deg);}
+#printIntro .paperfeed .ln{height:9px;border-radius:5px;background:#e8e2cf;margin:9px 0;}
+#printIntro .paperfeed .ln.s{width:55%;} #printIntro .paperfeed .ln.m{width:78%;}
+#printIntro .paperfeed h4{font-family:'Cinzel',serif;margin:2px 0 4px;color:#0A1128;letter-spacing:.06em;position:relative;}
+#printIntro .paperfeed p{margin:0;font-size:12px;color:#6a6f80;position:relative;}
+#printIntro .fadewrap{animation:introFade .4s ease 1.2s both;width:100%;display:grid;place-items:start center;}
+@keyframes feed{from{transform:translateY(-108%);}to{transform:translateY(0);}}
+@keyframes headscan{from{transform:translateX(-16px);opacity:.5;}to{transform:translateX(16px);opacity:1;}}
+@keyframes introFade{to{opacity:0;visibility:hidden;}}
+@media (prefers-reduced-motion: reduce){ #printIntro{display:none;} *{animation-duration:.001s !important;} }
+
+/* ---------- Hero ---------- */
+.hero{padding:44px 0 10px;text-align:center;}
+.hero h1{font-size:clamp(30px,6vw,52px);margin:10px 0 8px;color:var(--navy);line-height:1.12;}
+@media (prefers-color-scheme: dark){ .hero h1{color:#f0ead6;} }
+.hero h1 .gold{color:var(--gold2);}
+.hero p.lead{max-width:620px;margin:0 auto 22px;color:var(--muted);font-size:17px;}
+.hero .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.hero .fineprint{margin-top:14px;font-size:13.5px;color:var(--muted);}
+.cta-pulse{margin:30px auto 6px;max-width:560px;background:linear-gradient(160deg,var(--maroon2),var(--maroon));color:#ffe9c9;
+  border-radius:16px;padding:22px 20px;text-align:center;cursor:pointer;border:1px solid #7a3049;
+  animation:pulseGlow 1.6s ease-in-out infinite;}
+.cta-pulse h3{margin:0 0 4px;font-size:22px;color:#ffd98a;}
+.cta-pulse p{margin:0 0 14px;font-size:14px;opacity:.9;}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.0),0 10px 26px rgba(74,21,33,.35);}50%{box-shadow:0 0 0 6px rgba(212,175,55,.28),0 10px 34px rgba(74,21,33,.5);}}
+
+/* ---------- Marquee ---------- */
+.marquee{overflow:hidden;padding:20px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+.mtrack{display:flex;gap:14px;width:max-content;animation:scrollX 30s linear infinite;}
+.marquee:hover .mtrack{animation-play-state:paused;}
+@keyframes scrollX{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.bcard{flex:0 0 240px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:16px;box-shadow:var(--shadow);}
+.bcard h4{margin:0 0 6px;font-size:16px;}
+.bcard p{margin:0;font-size:13.5px;color:var(--muted);}
+.bcard .bicon{width:38px;height:38px;border-radius:10px;background:var(--navy);display:grid;place-items:center;margin-bottom:10px;}
+
+/* ---------- Sections / cards ---------- */
+section.block{padding:34px 0;}
+section.block h2{font-size:clamp(23px,4vw,32px);margin:0 0 6px;}
+section.block .sub{color:var(--muted);margin:0 0 20px;max-width:640px;}
+.grid{display:grid;gap:16px;}
+.grid.c3{grid-template-columns:repeat(3,1fr);}
+.grid.c2{grid-template-columns:repeat(2,1fr);}
+@media (max-width:820px){ .grid.c3,.grid.c2{grid-template-columns:1fr;} }
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.plan-card{position:relative;}
+.plan-card.pro{border:2px solid var(--gold);}
+.plan-card .price{font-size:34px;font-weight:800;margin:6px 0;}
+.plan-card .price small{font-size:14px;color:var(--muted);font-weight:600;}
+.plan-card ul{margin:12px 0 18px;padding-left:18px;color:var(--muted);font-size:14.5px;}
+.plan-card ul li{margin:5px 0;}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 16px;margin-bottom:10px;}
+.faq summary{font-weight:600;cursor:pointer;padding:8px 0;}
+.faq p{color:var(--muted);margin:4px 0 12px;}
+
+/* ---------- Footer ---------- */
+footer.site{background:var(--navy);color:#cfd6f2;margin-top:40px;border-top:3px solid var(--gold);}
+footer.site .fin{max-width:1120px;margin:0 auto;padding:28px 16px 34px;}
+footer.site .frow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px;}
+footer.site .brand{font-family:'Cinzel',serif;color:#f5edd3;font-size:20px;}
+footer.site .powered{font-size:13px;color:#8f97bb;border-top:1px solid #26336b;padding-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+/* ---------- Overlay / builder ---------- */
+.overlay{position:fixed;inset:0;z-index:120;background:var(--paper);display:none;flex-direction:column;}
+.overlay.open{display:flex;}
+.ov-head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--navy);color:#f5edd3;border-bottom:2px solid var(--gold);}
+.ov-head h3{margin:0;font-size:18px;}
+.ov-body{flex:1;overflow-y:auto;padding:18px 16px 30px;}
+.ov-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 400px;gap:22px;align-items:start;}
+@media (max-width:900px){ .ov-grid{grid-template-columns:1fr;} }
+.steps-dots{display:flex;gap:6px;margin:4px 0 18px;flex-wrap:wrap;}
+.steps-dots span{width:34px;height:6px;border-radius:4px;background:var(--line);}
+.steps-dots span.on{background:var(--gold);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.field input,.field select,.field textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(212,175,55,.55);border-color:var(--gold);}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:5px;}
+.rowflex{display:flex;gap:10px;} .rowflex>*{flex:1;}
+.ov-actions{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap;}
+
+/* ---------- Receipt card ---------- */
+.receipt{background:#fffdf7;color:#20222c;border-radius:10px;border:1px solid #ddd5bd;box-shadow:0 14px 34px rgba(10,17,40,.18);
+  padding:22px 20px 18px;position:relative;font-size:13.5px;overflow:hidden;}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:8px;
+  background:radial-gradient(circle at 8px -2px, transparent 7px, #fffdf7 7.5px);}
+.receipt::before{top:-1px;transform:rotate(180deg);} .receipt::after{bottom:-1px;}
+.receipt .rwm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;}
+.receipt .rwm span{font-family:'Cinzel',serif;font-size:56px;font-weight:700;color:rgba(212,175,55,.10);letter-spacing:.16em;transform:rotate(-20deg);}
+.receipt .rhead{text-align:center;border-bottom:2px solid #0A1128;padding-bottom:10px;margin-bottom:10px;position:relative;}
+.receipt .rhead .rbiz{font-family:'Cinzel',serif;font-size:21px;font-weight:700;color:#0A1128;letter-spacing:.02em;}
+.receipt .rhead .rmeta{font-size:11.5px;color:#5d6274;}
+.receipt .rlogo{max-height:54px;max-width:150px;object-fit:contain;margin:0 auto 6px;display:block;}
+.receipt table{width:100%;border-collapse:collapse;font-size:12.8px;}
+.receipt th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#5d6274;border-bottom:1px solid #ddd5bd;padding:5px 4px;text-align:left;}
+.receipt td{padding:5px 4px;border-bottom:1px dashed #e7e0c9;vertical-align:top;}
+.receipt .num{text-align:right;font-variant-numeric:tabular-nums;}
+.receipt .rtotal{display:flex;justify-content:space-between;font-weight:800;font-size:15.5px;border-top:2px solid #0A1128;padding-top:8px;margin-top:8px;}
+.receipt .rsub{display:flex;justify-content:space-between;color:#454a5c;font-size:12.8px;margin-top:3px;}
+.receipt .rfoot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;gap:10px;}
+.receipt .rsig{text-align:center;min-width:110px;}
+.receipt .rsig .sigline{font-size:24px;color:#0A1128;line-height:1.1;min-height:28px;}
+.receipt .rsig img{max-height:44px;max-width:130px;}
+.receipt .rsig small{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#5d6274;text-transform:uppercase;}
+.receipt .doctype{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.3em;color:#b8912a;text-transform:uppercase;}
+.stamp{display:inline-block;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.14em;font-size:12px;
+  padding:5px 12px;border:2.5px solid;border-radius:6px;transform:rotate(-7deg);text-transform:uppercase;}
+.stamp.paid{color:#9a7b14;border-color:#D4AF37;background:rgba(212,175,55,.12);}
+.stamp.due{color:#c62f3b;border-color:#c62f3b;background:rgba(198,47,59,.07);}
+.receipt .wmark{margin-top:12px;text-align:center;font-size:10.5px;color:#9aa0b0;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;}
+
+/* ---------- App shell ---------- */
+#appView{display:none;}
+#appView.open{display:block;padding-bottom:96px;}
+.app-top{position:sticky;top:0;z-index:55;background:var(--navy);color:#f5edd3;border-bottom:2px solid var(--gold);padding:10px 16px;display:flex;align-items:center;gap:10px;}
+.app-top .who{min-width:0;}
+.app-top .who b{display:block;font-family:'Cinzel',serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.app-top .who span{font-size:12px;color:#aeb6d8;}
+.app-top .btn-ghost{color:#f5edd3;border-color:#33448a;background:rgba(255,255,255,.04);}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--navy);border-top:2px solid var(--gold);
+  display:flex;max-width:640px;margin:0 auto;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.3);}
+.bottomnav button{flex:1;background:transparent;border:0;color:#aeb6d8;padding:9px 4px 12px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;}
+.bottomnav button.on{color:var(--gold);}
+.tabpane{display:none;padding:18px 16px 10px;max-width:760px;margin:0 auto;}
+.tabpane.on{display:block;}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px;}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:9px;font-weight:700;font-size:14.5px;color:var(--muted);min-height:40px;}
+.seg button.on{background:var(--navy);color:#f5edd3;}
+.seg button.on.goldbg{background:linear-gradient(180deg,#e8c95c,var(--gold));color:#231a02;}
+.seg button.on.redbg{background:var(--red);color:#fff;}
+.items-table{width:100%;}
+.item-row{display:grid;grid-template-columns:1fr 62px 92px 38px;gap:8px;margin-bottom:8px;}
+.item-row input{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;}
+.item-row .del{background:rgba(198,47,59,.1);border:1px solid rgba(198,47,59,.35);color:var(--red);border-radius:9px;font-size:17px;}
+.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.action-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow);}
+.action-box:active{transform:scale(.98);}
+.action-box .ai-ic{width:44px;height:44px;margin:0 auto 8px;border-radius:12px;display:grid;place-items:center;background:var(--navy);}
+.action-box b{display:block;font-size:14.5px;}
+.action-box span{font-size:12px;color:var(--muted);}
+.voice-btn{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,var(--maroon2),var(--maroon));color:#ffe9c9;border:1px solid #7a3049;border-radius:14px;padding:14px 16px;text-align:left;}
+.voice-btn .mic{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:rgba(212,175,55,.2);border:1.5px solid var(--gold);display:grid;place-items:center;}
+.voice-btn.listening .mic{animation:pulseGlow 1s infinite;}
+.banner{display:flex;gap:10px;align-items:center;background:#fdf3d7;border:1px solid var(--gold);color:#5c4a08;border-radius:12px;padding:12px 14px;margin:14px 16px 0;font-size:14px;}
+@media (prefers-color-scheme: dark){ .banner{background:#2a2410;color:#f0d98a;} }
+.banner button{margin-left:auto;background:transparent;border:0;font-size:18px;color:inherit;min-height:36px;min-width:36px;}
+.lockwrap{position:relative;}
+.lockblur{filter:blur(7px);pointer-events:none;user-select:none;}
+.lockcta{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:560px){ .stat-row{grid-template-columns:1fr 1fr;} }
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;}
+.stat .v{font-size:24px;font-weight:800;}
+.stat .l{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;}
+.splitbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px;background:var(--line);}
+.splitbar .p{background:var(--green);} .splitbar .d{background:var(--red);}
+.chase{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap;}
+.chase .amt{margin-left:auto;font-weight:800;}
+canvas#revChart{max-height:260px;}
+
+/* ---------- Modal / toast / chat ---------- */
+.modal{position:fixed;inset:0;z-index:150;display:none;place-items:center;padding:16px;}
+.modal.open{display:grid;}
+.modal .scrim{position:absolute;inset:0;background:rgba(4,7,18,.65);}
+.modal .box{position:relative;background:var(--card);border-radius:16px;border-top:4px solid var(--gold);max-width:430px;width:100%;padding:24px;box-shadow:var(--shadow);max-height:88vh;overflow-y:auto;}
+.modal .box h3{margin:0 0 6px;font-size:20px;}
+.modal .box p{color:var(--muted);font-size:14.5px;}
+.gaccount{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;}
+.gavatar{width:38px;height:38px;border-radius:50%;background:var(--maroon);color:#ffe9c9;display:grid;place-items:center;font-weight:800;flex:0 0 38px;}
+#toasts{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;width:min(420px,92vw);}
+.toast{background:var(--navy);color:#f5edd3;border:1px solid var(--gold);border-radius:11px;padding:12px 16px;font-size:14px;box-shadow:var(--shadow);animation:toastIn .25s ease;}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;}}
+#chatFab{position:fixed;right:16px;bottom:86px;z-index:95;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);
+  background:var(--navy);color:var(--gold);display:grid;place-items:center;box-shadow:var(--shadow);}
+#chatPanel{position:fixed;right:12px;bottom:152px;z-index:96;width:min(350px,94vw);height:440px;max-height:62vh;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:none;flex-direction:column;overflow:hidden;}
+#chatPanel.open{display:flex;}
+#chatPanel .chead{background:var(--navy);color:#f5edd3;padding:12px 14px;font-family:'Cinzel',serif;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+#chatMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:14px;}
+.msg.bot{background:rgba(212,175,55,.14);align-self:flex-start;}
+.msg.me{background:var(--navy);color:#f5edd3;align-self:flex-end;}
+#chatPanel .cinput{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);}
+#chatPanel .cinput input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--field);}
+
+/* ---------- Admin ---------- */
+table.admin{width:100%;border-collapse:collapse;font-size:14px;}
+table.admin th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--line);}
+table.admin td{padding:10px 8px;border-bottom:1px solid var(--line);}
+table.admin tr.rowlink{cursor:pointer;} table.admin tr.rowlink:hover td{background:rgba(212,175,55,.08);}
+.tablewrap{overflow-x:auto;}
+.sigpad{border:1.5px dashed var(--gold2);border-radius:10px;background:#fff;touch-action:none;width:100%;height:140px;}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px;}
+.kv dt{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px;}
+.kv dd{margin:0;font-weight:600;word-break:break-word;}
+pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-size:12px;overflow-x:auto;font-family:'JetBrains Mono',monospace;line-height:1.55;}
+.taxrow{display:grid;grid-template-columns:1fr 76px 108px 38px;gap:8px;margin-bottom:8px;align-items:center;}
+.taxrow input,.taxrow select{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 9px;width:100%;}
+.switchrow{display:flex;align-items:center;gap:10px;justify-content:space-between;}
+.switch{position:relative;width:52px;height:30px;flex:0 0 52px;}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;}
+.switch .tr{position:absolute;inset:0;background:#c9cede;border-radius:999px;transition:.2s;pointer-events:none;}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.switch input:checked + .tr{background:var(--gold);}
+.switch input:checked + .tr::after{transform:translateX(22px);}
+</style>
+</head>
+<body>
+
+<header class="site" id="siteHeader">
+  <div class="hbar">
+    <a class="logo" href="index.html">
+      <img src="invoicer.png" alt="VAAN Invoicer" class="logo-img" />
+      <span class="logo-name">VAAN Invoicer<small>ADMIN</small></span>
+    </a>
+    <div class="hspacer"></div>
+    <a class="btn btn-ghost btn-sm" href="index.html" style="color:#f5edd3;border-color:#33448a;">Back to site</a>
+    <button class="btn btn-gold btn-sm hidden" id="admLogoutBtn" onclick="adminSignOut()">Logout</button>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:22px;padding-bottom:40px;">
+      <div id="adminLogin">
+        <div class="card" style="max-width:420px;margin:20px auto;">
+          <h3 class="cz" style="margin:0 0 6px;">Admin login</h3>
+          <p style="color:var(--muted);font-size:14px;">Sign in with the admin email and password to manage users, orders, coupons, payments and voice usage.</p>
+          <div class="field"><label>Email</label><input type="email" id="admEmail" value="invoicer@admin.in" /></div>
+          <div class="field"><label>Password</label><input type="password" id="admPass" placeholder="••••••••" /></div>
+          <button class="btn btn-gold btn-block" onclick="adminSignIn()">Login to Admin</button>
+          <p id="admErr" style="color:var(--red);font-size:14px;margin:10px 0 0;"></p>
+        </div>
+      </div>
+
+  <div id="adminPanel" class="hidden">
+        <div class="stat-row" style="grid-template-columns:repeat(4,1fr);" id="adminStats"></div>
+        <div class="seg" style="margin:18px 0 12px;">
+          <button class="on" data-atab="users" onclick="adminTab('users')">Users</button>
+          <button data-atab="orders" onclick="adminTab('orders')">Orders</button>
+          <button data-atab="coupons" onclick="adminTab('coupons')">Coupons</button>
+          <button data-atab="payments" onclick="adminTab('payments')">Payments</button>
+          <button data-atab="voice" onclick="adminTab('voice')">Voice</button>
+        </div>
+        <div id="adminTableHost"></div>
+        <div class="card hidden" id="couponFormCard" style="margin-top:16px;">
+          <h3 class="cz" style="margin:0 0 12px;">Create coupon</h3>
+          <div class="grid c2">
+            <div class="field"><label>Code</label><input id="ncCode" placeholder="DIWALI20" style="text-transform:uppercase;" /></div>
+            <div class="field"><label>Type</label><select id="ncType"><option value="percent">% discount</option><option value="credits">Free credits</option><option value="both">Both</option></select></div>
+            <div class="field"><label>Value (% off or credits)</label><input type="number" id="ncValue" value="10" /></div>
+            <div class="field"><label>Max uses</label><input type="number" id="ncMax" value="100" /></div>
+            <div class="field"><label>Per-user limit</label><input type="number" id="ncPerUser" value="1" /></div>
+            <div class="field"><label>Expiry</label><input type="date" id="ncExpiry" /></div>
+          </div>
+          <button class="btn btn-gold" onclick="createCoupon()">Create coupon</button>
+        </div>
+  </div>
+</main>
+
+<!-- ===== Generic detail modal ===== -->
+<div class="modal" id="detailModal">
+  <div class="scrim" onclick="closeModal('detailModal')"></div>
+  <div class="box">
+    <h3 class="cz" id="detailTitle">Details</h3>
+    <div id="detailBody"></div>
+    <button class="btn btn-ghost btn-block" style="margin-top:16px;" onclick="closeModal('detailModal')" data-i18n="close">Close</button>
+  </div>
+</div>
+
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* VAAN Admin — standalone page. NOT linked from index.html.
+   Reads live data from Supabase (profiles, payments, coupons,
+   coupon_redemptions, voice_usage, invoices). Only the admin account
+   (invoicer@admin.in, or profiles.is_admin = true) may enter.
+   NOTE: the Supabase RLS policies must allow the admin to read all rows
+   (e.g. a policy "admins can read all" on each table, checked against
+   profiles.is_admin). Without that, tables load empty here. */
+const CONFIG = {
+  SUPABASE_URL: 'https://mcflkefxdqqvtkwhjqsj.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable__I7SuIY6rj5I-yTzqYCblQ_XvNrIp_p',
+  ADMIN_EMAIL: 'invoicer@admin.in'
+};
+let sb = null;
+try { if (window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY); } catch(e){ sb = null; }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+function toast(msg, ms){
+  const box=$('toasts'); const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+  box.appendChild(el); setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),320); }, ms||3200);
+}
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+function tableWrap(heads, rows){
+  return `<div class="tablewrap card" style="padding:8px 14px;"><table class="admin"><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function detail(title, obj){
+  $('detailTitle').textContent = title;
+  $('detailBody').innerHTML = '<dl class="kv">' + Object.entries(obj).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v==null?'—':v)}</dd>`).join('') + '</dl>';
+  openModal('detailModal');
+}
+function rowObj(o){ return JSON.stringify(o).replace(/'/g,"&#39;"); }
+
+let adminUser = null, adminCur = 'users';
+const cache = { profiles:[], ledger:[], invoices:[], payments:[], coupons:[], redemptions:[], voice:[] };
+
+function admErr(msg){ $('admErr').textContent = msg; }
+
+async function adminSignIn(){
+  const em = $('admEmail').value.trim().toLowerCase();
+  const pw = $('admPass').value;
+  if(!em || !pw){ admErr('Enter your email and password.'); return; }
+  if(!sb){ admErr('Could not reach the server. Check your connection and try again.'); return; }
+  admErr('');
+  const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+  if(error || !data.user){ admErr('Sign-in failed — check your email and password.'); return; }
+  const user = data.user;
+  let isAdmin = (user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL;
+  if(!isAdmin){
+    const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', user.id).maybeSingle();
+    isAdmin = !!(prof && prof.is_admin);
+  }
+  if(!isAdmin){
+    admErr('Not authorized — this page is for the VAAN Invoicer admin only.');
+    await sb.auth.signOut().catch(()=>{});
+    return;
+  }
+  adminUser = user;
+  $('adminLogin').classList.add('hidden');
+  $('adminPanel').classList.remove('hidden');
+  $('admLogoutBtn').classList.remove('hidden');
+  await loadAll();
+  renderAdmin();
+}
+async function adminSignOut(){
+  if(sb) await sb.auth.signOut().catch(()=>{});
+  adminUser = null;
+  $('adminPanel').classList.add('hidden');
+  $('admLogoutBtn').classList.add('hidden');
+  $('adminLogin').classList.remove('hidden');
+}
+async function loadAll(){
+  const q = async (table) => {
+    const { data, error } = await sb.from(table).select('*').order('created_at', { ascending:false }).limit(500);
+    if(error){ toast('Could not load ' + table + ': ' + error.message); return []; }
+    return data || [];
+  };
+  cache.profiles = await q('profiles');
+  cache.ledger = await q('credits_ledger');
+  cache.invoices = await q('invoices');
+  cache.payments = await q('payments');
+  cache.coupons = await q('coupons');
+  cache.redemptions = await q('coupon_redemptions');
+  cache.voice = await q('voice_usage');
+}
+function adminTab(name){
+  adminCur = name;
+  document.querySelectorAll('[data-atab]').forEach(b=>b.classList.toggle('on', b.dataset.atab===name));
+  renderAdmin();
+}
+function renderAdmin(){
+  const pro = cache.profiles.filter(u=>u.plan==='pro').length;
+  const revenue = cache.payments.filter(o=>o.status==='paid').reduce((s,o)=>s+(Number(o.amount_paise)||0)/100,0);
+  const activeCoupons = cache.coupons.filter(c=>!c.deleted_at).length;
+  $('adminStats').innerHTML = [
+    ['Users', cache.profiles.length], ['Pro users', pro], ['Revenue', inr(revenue)], ['Active coupons', activeCoupons]
+  ].map(x=>`<div class="stat"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
+
+  const byId = {}; cache.profiles.forEach(u=>{ byId[u.id]=u; });
+  const bal = {}; cache.ledger.forEach(r=>{ bal[r.user_id]=(bal[r.user_id]||0)+Number(r.amount||0); });
+  const invCount = {}; cache.invoices.forEach(r=>{ invCount[r.user_id]=(invCount[r.user_id]||0)+1; });
+  let h = '';
+  if(adminCur==='users'){
+    h = tableWrap(['Business','Email','Plan','Credits','Invoices','Joined'],
+      cache.profiles.map(u=>{
+        const o = { business:u.business_name||'', email:u.email||'', plan:u.plan||'free', credits: bal[u.id]!=null?bal[u.id]:'—', invoices: invCount[u.id]||0, joined:(u.created_at||'').slice(0,10), id:u.id };
+        return `<tr class="rowlink" onclick='detail("User — ${esc(u.business_name||u.email||'user')}", ${rowObj(o)})'><td><b>${esc(u.business_name||'—')}</b></td><td>${esc(u.email||'')}</td><td><span class="chip ${u.plan==='pro'?'':'grey'}">${esc(u.plan||'free')}</span></td><td>${o.credits}</td><td>${o.invoices}</td><td>${o.joined}</td></tr>`;
+      }).join('') || '<tr><td colspan="6" style="color:var(--muted);">No users yet.</td></tr>');
+  } else if(adminCur==='orders'){
+    h = tableWrap(['Order','User','Kind','Amount','Status','Date'],
+      cache.payments.map(o=>{
+        const u = byId[o.user_id];
+        const obj = { order:o.cashfree_order_id||o.id, user:(u&&(u.business_name||u.email))||o.user_id, kind:o.kind||'', amount:(Number(o.amount_paise)||0)/100, credits:o.credits, status:o.status||'', date:(o.created_at||'').slice(0,10) };
+        return `<tr class="rowlink" onclick='detail("Order ${esc(o.cashfree_order_id||o.id)}", ${rowObj(obj)})'><td class="mono">${esc(o.cashfree_order_id||String(o.id).slice(0,12))}</td><td>${esc(obj.user)}</td><td>${esc(o.kind||'')}</td><td>${inr(obj.amount)}</td><td><span class="chip ${o.status==='paid'?'green':'red'}">${esc(o.status||'')}</span></td><td>${obj.date}</td></tr>`;
+      }).join('') || '<tr><td colspan="6" style="color:var(--muted);">No orders yet.</td></tr>');
+  } else if(adminCur==='payments'){
+    h = tableWrap(['Payment','Order','Amount','Status','When'],
+      cache.payments.map(p=>{
+        const obj = { payment:p.cashfree_payment_id||p.id, order:p.cashfree_order_id||'', amount:(Number(p.amount_paise)||0)/100, credits:p.credits, kind:p.kind||'', status:p.status||'', when:p.created_at||'' };
+        return `<tr class="rowlink" onclick='detail("Payment ${esc(p.cashfree_payment_id||p.id)}", ${rowObj(obj)})'><td class="mono">${esc(p.cashfree_payment_id||String(p.id).slice(0,12))}</td><td class="mono">${esc(p.cashfree_order_id||'')}</td><td>${inr(obj.amount)}</td><td><span class="chip ${p.status==='paid'?'green':'red'}">${esc(p.status||'')}</span></td><td>${esc((p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted);">No payments yet.</td></tr>');
+  } else if(adminCur==='voice'){
+    const agg = {};
+    cache.voice.forEach(v=>{
+      const u = byId[v.user_id];
+      const key = ((u&&(u.business_name||u.email))||v.user_id) + '|' + (v.created_at||'').slice(0,7);
+      agg[key] = agg[key] || { user:(u&&(u.business_name||u.email))||v.user_id, month:(v.created_at||'').slice(0,7), used:0, limit:(u&&u.plan==='pro')?100:0 };
+      agg[key].used++;
+    });
+    h = tableWrap(['User','Used','Limit','Month'],
+      Object.values(agg).map(v=>{
+        const obj = { user:v.user, used:v.used, limit:v.limit, month:v.month };
+        return `<tr class="rowlink" onclick='detail("Voice usage — ${esc(v.user)}", ${rowObj(obj)})'><td><b>${esc(v.user)}</b></td><td>${v.used}</td><td>${v.limit||'—'}</td><td>${esc(v.month)}</td></tr>`;
+      }).join('') || '<tr><td colspan="4" style="color:var(--muted);">No voice usage yet.</td></tr>');
+  } else if(adminCur==='coupons'){
+    h = tableWrap(['Code','Type','Value','Used / Max','Per user','Expiry',''],
+      cache.coupons.map(c=>{
+        const used = cache.redemptions.filter(r=>r.coupon_id===c.id).length;
+        const type = (c.percent_off>0 && c.free_credits>0) ? 'Both' : (c.percent_off>0 ? '% discount' : 'Free credits');
+        const val = (c.percent_off>0 && c.free_credits>0) ? (c.percent_off+'% + '+c.free_credits+' credits') : (c.percent_off>0 ? c.percent_off+'%' : c.free_credits+' credits');
+        const obj = { code:c.code, type, value:val, used, max_uses:c.max_uses, per_user_limit:c.per_user_limit, expires_at:c.expires_at||'', deleted_at:c.deleted_at||'' };
+        return `<tr class="rowlink" onclick='detail("Coupon ${esc(c.code)}", ${rowObj(obj)})'><td class="mono"><b>${esc(c.code)}</b></td><td>${type}</td><td>${esc(val)}</td><td>${used} / ${c.max_uses==null?'∞':c.max_uses}</td><td>${c.per_user_limit==null?'—':c.per_user_limit}</td><td>${esc((c.expires_at||'').slice(0,10)||'—')}</td>
+        <td>${c.deleted_at?'<span class="chip grey">Deleted</span>':`<button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteCoupon('${c.id}')">Delete</button>`}</td></tr>`;
+      }).join('') || '<tr><td colspan="7" style="color:var(--muted);">No coupons yet.</td></tr>');
+  }
+  $('adminTableHost').innerHTML = h;
+  $('couponFormCard').classList.toggle('hidden', adminCur!=='coupons');
+}
+async function createCoupon(){
+  const code = $('ncCode').value.trim().toUpperCase();
+  if(!code){ toast('Give the coupon a code.'); return; }
+  const type = $('ncType').value;
+  const val = parseInt($('ncValue').value,10)||0;
+  const row = {
+    code,
+    percent_off: (type==='percent'||type==='both') ? val : 0,
+    free_credits: (type==='credits'||type==='both') ? val : 0,
+    max_uses: parseInt($('ncMax').value,10)||null,
+    per_user_limit: parseInt($('ncPerUser').value,10)||1,
+    expires_at: $('ncExpiry').value ? new Date($('ncExpiry').value+'T23:59:59').toISOString() : null
+  };
+  const { error } = await sb.from('coupons').insert(row);
+  if(error){ toast('Could not create coupon: ' + error.message); return; }
+  toast('Coupon ' + code + ' created.');
+  await loadAll(); renderAdmin();
+}
+async function deleteCoupon(id){
+  const { error } = await sb.from('coupons').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+  if(error){ toast('Could not delete coupon: ' + error.message); return; }
+  toast('Coupon soft-deleted.');
+  await loadAll(); renderAdmin();
+}
+</script>
+
+</body>
+</html>

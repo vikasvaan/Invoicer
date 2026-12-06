@@ -1,7 +1,7 @@
 /* VAAN Invoicer service worker — caches the app shell for offline opening.
    Data features (Supabase) need network; the shell still opens offline. */
 const CACHE = 'vaan-invoicer-v1';
-const SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
+const SHELL = ['/', '/index.html', '/help.html', '/manifest.json', '/invoicer.png', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -242,3 +242,44 @@ drop policy if exists "own voice usage" on public.voice_usage;
 create policy "own voice usage" on public.voice_usage
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+
+-- ================= v3: admin read policies (for admin.html) =================
+-- Admins (profiles.is_admin = true) can read all rows across tables.
+-- Run this in Supabase SQL editor along with the rest of the schema.
+-- Note: service_role bypasses RLS; these policies are for the admin's own login.
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.is_admin = true
+  );
+$$;
+
+drop policy if exists "admins read all profiles" on public.profiles;
+create policy "admins read all profiles" on public.profiles
+  for select using (public.is_admin());
+drop policy if exists "admins read all ledger" on public.credits_ledger;
+create policy "admins read all ledger" on public.credits_ledger
+  for select using (public.is_admin());
+drop policy if exists "admins read all invoices" on public.invoices;
+create policy "admins read all invoices" on public.invoices
+  for select using (public.is_admin());
+drop policy if exists "admins read all payments" on public.payments;
+create policy "admins read all payments" on public.payments
+  for select using (public.is_admin());
+drop policy if exists "admins read all counters" on public.invoice_counters;
+create policy "admins read all counters" on public.invoice_counters
+  for select using (public.is_admin());
+drop policy if exists "admins read all redemptions" on public.coupon_redemptions;
+create policy "admins read all redemptions" on public.coupon_redemptions
+  for select using (public.is_admin());
+drop policy if exists "admins read all voice usage" on public.voice_usage;
+create policy "admins read all voice usage" on public.voice_usage
+  for select using (public.is_admin());
+drop policy if exists "admins manage coupons" on public.coupons;
+create policy "admins manage coupons" on public.coupons
+  for all using (public.is_admin()) with check (public.is_admin());

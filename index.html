@@ -81,8 +81,7 @@ header.site{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(-
   border-bottom:2px solid var(--gold);}
 .hbar{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1120px;margin:0 auto;}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f5edd3;}
-.logo-mark{width:40px;height:40px;flex:0 0 40px;border-radius:9px;background:linear-gradient(145deg,#16235c,#0A1128);
-  border:1.5px solid var(--gold);display:grid;place-items:center;}
+.logo-img{height:40px;width:40px;object-fit:contain;border-radius:9px;flex:0 0 40px;}
 .logo-name{font-family:'Cinzel',serif;font-weight:700;font-size:19px;letter-spacing:.03em;line-height:1;}
 .logo-name small{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.28em;color:var(--gold);margin-top:3px;}
 .hspacer{flex:1;}
@@ -288,17 +287,7 @@ canvas#revChart{max-height:260px;}
 #chatPanel .cinput{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);}
 #chatPanel .cinput input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--field);}
 
-/* ---------- Admin ---------- */
-table.admin{width:100%;border-collapse:collapse;font-size:14px;}
-table.admin th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--line);}
-table.admin td{padding:10px 8px;border-bottom:1px solid var(--line);}
-table.admin tr.rowlink{cursor:pointer;} table.admin tr.rowlink:hover td{background:rgba(212,175,55,.08);}
-.tablewrap{overflow-x:auto;}
 .sigpad{border:1.5px dashed var(--gold2);border-radius:10px;background:#fff;touch-action:none;width:100%;height:140px;}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px;}
-.kv dt{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px;}
-.kv dd{margin:0;font-weight:600;word-break:break-word;}
-pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-size:12px;overflow-x:auto;font-family:'JetBrains Mono',monospace;line-height:1.55;}
 .taxrow{display:grid;grid-template-columns:1fr 76px 108px 38px;gap:8px;margin-bottom:8px;align-items:center;}
 .taxrow input,.taxrow select{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 9px;width:100%;}
 .switchrow{display:flex;align-items:center;gap:10px;justify-content:space-between;}
@@ -333,9 +322,7 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
 <header class="site" id="siteHeader">
   <div class="hbar">
     <a class="logo" href="#" onclick="return goHome(event)">
-      <span class="logo-mark" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 4l8 16L20 4" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 12h7" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"/></svg>
-      </span>
+      <img src="invoicer.png" alt="VAAN Invoicer" class="logo-img" />
       <span class="logo-name">VAAN Invoicer<small>INVOICE STUDIO</small></span>
     </a>
     <div class="hspacer"></div>
@@ -360,8 +347,8 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
     </div>
     <a href="#top" onclick="toggleDrawer(false)" data-i18n="nav_home">Home</a>
     <a href="#plans" onclick="toggleDrawer(false)" data-i18n="nav_plans">Plans &amp; Pricing</a>
-    <a href="#help" onclick="toggleDrawer(false)" data-i18n="nav_help">Help &amp; FAQ</a>
-    <a href="#help" onclick="toggleDrawer(false);openBuilder()" data-i18n="nav_builder">Template Builder</a>
+    <a href="help.html" onclick="toggleDrawer(false)" data-i18n="nav_help">Help &amp; FAQ</a>
+    <a href="#" onclick="toggleDrawer(false);openBuilder()" data-i18n="nav_builder">Template Builder</a>
     <a href="https://vaanconsultancy.in" target="_blank" rel="noopener">vaanconsultancy.in</a>
     <a href="tel:+919671163712" data-i18n="nav_call">Call 96711 63712</a>
   </nav>
@@ -378,7 +365,7 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
         <button class="btn btn-navy" onclick="openBuilder()" data-i18n="start_building">Start Building</button>
         <button class="btn btn-gold" onclick="openLogin('signup')" data-i18n="signup">Sign Up</button>
       </div>
-      <p class="fineprint"><span data-i18n="hero_fine">New here?</span> <a href="#signup" data-i18n="hero_how">See how signing up works</a></p>
+      <p class="fineprint"><span data-i18n="hero_fine">New here?</span> <a href="help.html" data-i18n="hero_how">See how signing up works</a></p>
 
       <div class="cta-pulse" onclick="openBuilder()" role="button" tabindex="0" aria-label="Create your template">
         <h3 class="cz" data-i18n="pulse_h">Create Your Template</h3>
@@ -433,32 +420,6 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
       </div>
     </section>
 
-    <section class="block faq" id="help">
-      <h2 class="cz" data-i18n="help_h">Help &amp; FAQ</h2>
-      <p class="sub" data-i18n="help_sub">Everything you need to start billing. Still stuck? Tap the chat button — the VAAN assistant replies instantly.</p>
-      <div id="signup">
-        <details open>
-          <summary data-i18n="faq_su_q">How does signing up work?</summary>
-          <p data-i18n="faq_su_a">Tap “Create Your Template”, fill the 6 quick steps (skip any you like), then press Save &amp; Finish and sign in with Google. Your template is saved to your account and you land straight in the app with 3 free credits.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq_cr_q">When is a credit used?</summary>
-          <p data-i18n="faq_cr_a">Only when an invoice is exported for the first time — as a PDF or a photo. Drafts, previews and re-downloads of the same invoice are always free. If an export fails, no credit is taken.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq_voice_q">How does Voice AI work?</summary>
-          <p data-i18n="faq_voice_a">Pro members tap the voice button and speak naturally — even in Hinglish: “Raju ke liye 4 shoes 1500 ka”. VAAN fills in the customer, items and price automatically and marks it Paid. You can edit everything before saving.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq_tax_q">Can I add my own taxes?</summary>
-          <p data-i18n="faq_tax_a">Yes — unlimited custom taxes in Settings. Client-side taxes print on the invoice; owner-side taxes stay hidden from customers and are tracked privately on your dashboard. Presets include India GST and Italy IVA.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq_pay_q">How do payments work?</summary>
-          <p data-i18n="faq_pay_a">Credit packs and Pro are paid securely through Cashfree (UPI, cards, netbanking). Credits are added only after the payment is confirmed on the server.</p>
-        </details>
-      </div>
-    </section>
   </div>
 
   <footer class="site">
@@ -538,20 +499,10 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
   </div>
 </div>
 
-<!-- ===== Generic detail modal ===== -->
-<div class="modal" id="detailModal">
-  <div class="scrim" onclick="closeModal('detailModal')"></div>
-  <div class="box">
-    <h3 class="cz" id="detailTitle">Details</h3>
-    <div id="detailBody"></div>
-    <button class="btn btn-ghost btn-block" style="margin-top:16px;" onclick="closeModal('detailModal')" data-i18n="close">Close</button>
-  </div>
-</div>
-
 <!-- ===== App view ===== -->
 <div id="appView">
   <div class="app-top">
-    <span class="logo-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 4l8 16L20 4" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <img src="invoicer.png" alt="VAAN Invoicer" class="logo-img" />
     <div class="who"><b id="appBizName">My Business</b><span id="appPlanLine">Free plan · 3 credits</span></div>
     <div class="hspacer"></div>
     <button class="btn btn-ghost btn-sm" onclick="signOut()" data-i18n="logout">Logout</button>
@@ -769,52 +720,6 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
   </nav>
 </div>
 
-<!-- ===== Admin view ===== -->
-<div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-label="Admin panel">
-  <div class="ov-head">
-    <button class="iconbtn" onclick="closeAdmin()" aria-label="Close admin">✕</button>
-    <h3 class="cz">VAAN Admin</h3>
-    <div class="hspacer"></div>
-    <span class="chip grey">invoicer@admin.in</span>
-  </div>
-  <div class="ov-body">
-    <div style="max-width:1020px;margin:0 auto;">
-      <div id="adminLogin">
-        <div class="card" style="max-width:420px;margin:20px auto;">
-          <h3 class="cz" style="margin:0 0 6px;">Admin login</h3>
-          <p style="color:var(--muted);font-size:14px;">Sign in with the admin email and password to manage users, orders, coupons, payments and voice usage.</p>
-          <div class="field"><label>Email</label><input type="email" id="admEmail" value="invoicer@admin.in" /></div>
-          <div class="field"><label>Password</label><input type="password" id="admPass" placeholder="••••••••" /></div>
-          <button class="btn btn-gold btn-block" onclick="adminSignIn()">Login to Admin</button>
-        </div>
-      </div>
-      <div id="adminPanel" class="hidden">
-        <div class="stat-row" style="grid-template-columns:repeat(4,1fr);" id="adminStats"></div>
-        <div class="seg" style="margin:18px 0 12px;">
-          <button class="on" data-atab="users" onclick="adminTab('users')">Users</button>
-          <button data-atab="orders" onclick="adminTab('orders')">Orders</button>
-          <button data-atab="coupons" onclick="adminTab('coupons')">Coupons</button>
-          <button data-atab="payments" onclick="adminTab('payments')">Payments</button>
-          <button data-atab="voice" onclick="adminTab('voice')">Voice</button>
-        </div>
-        <div id="adminTableHost"></div>
-        <div class="card hidden" id="couponFormCard" style="margin-top:16px;">
-          <h3 class="cz" style="margin:0 0 12px;">Create coupon</h3>
-          <div class="grid c2">
-            <div class="field"><label>Code</label><input id="ncCode" placeholder="DIWALI20" style="text-transform:uppercase;" /></div>
-            <div class="field"><label>Type</label><select id="ncType"><option value="percent">% discount</option><option value="credits">Free credits</option><option value="both">Both</option></select></div>
-            <div class="field"><label>Value (% off or credits)</label><input type="number" id="ncValue" value="10" /></div>
-            <div class="field"><label>Max uses</label><input type="number" id="ncMax" value="100" /></div>
-            <div class="field"><label>Per-user limit</label><input type="number" id="ncPerUser" value="1" /></div>
-            <div class="field"><label>Expiry</label><input type="date" id="ncExpiry" /></div>
-          </div>
-          <button class="btn btn-gold" onclick="createCoupon()">Create coupon</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ===== Chat widget ===== -->
 <button id="chatFab" onclick="toggleChat()" aria-label="Chat with VAAN assistant">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 11h7M8.5 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -987,16 +892,8 @@ const state = {
   signature:{ mode:'type', text:'', img:null },
   docType:'invoice', payStatus:'paid', invSeq:0,
   currentId:null,
-  invoices:[
-    {id:'s1', number:'INV-0001', customer:'Sharma General Store', mobile:'9812045678', total:4720, status:'paid', txn:'UPI', date:daysAgo(3), due:null},
-    {id:'s2', number:'INV-0002', customer:'Rohit Traders', mobile:'9896012345', total:8990, status:'due', txn:'Cash', date:daysAgo(6), due:daysAgo(-2)},
-    {id:'s3', number:'INV-0003', customer:'Anita Boutique', mobile:'', total:2360, status:'due', txn:'UPI', date:daysAgo(11), due:daysAgo(-5)},
-    {id:'s4', number:'INV-0004', customer:'City Electronics', mobile:'9812347890', total:15499, status:'paid', txn:'Card', date:daysAgo(19), due:null}
-  ],
-  coupons:[
-    {code:'WELCOME10', type:'percent', value:10, maxUses:500, used:132, perUser:1, expiry:'2027-03-31', active:true},
-    {code:'FREEBIE5', type:'credits', value:5, maxUses:200, used:41, perUser:1, expiry:'2026-12-31', active:true}
-  ],
+  invoices:[],
+  coupons:[],
   couponUses:{},
   bannerDismissed:false
 };
@@ -1152,8 +1049,8 @@ function renderStep(){
 }
 function renderBuilderPreview(){
   const host = $('builderPreview'); if(!host) return;
-  host.innerHTML = receiptHTML({ docType:'invoice', number:'INV-0001', customer:'Sample Customer', mobile:'', date:new Date().toISOString().slice(0,10),
-    items:[{name:'Sample item', qty:2, price:499}], payStatus:'paid', due:null, txn:'UPI' });
+  host.innerHTML = receiptHTML({ docType:'invoice', number:'INV-0001', customer:'', mobile:'', date:new Date().toISOString().slice(0,10),
+    items:[{name:'', qty:1, price:''}], payStatus:'paid', due:null, txn:'UPI' });
 }
 function stepNav(dir, skip){
   if(dir>0 && bStep<5){ bStep++; } else if(dir<0 && bStep>0){ bStep--; }
@@ -1603,91 +1500,6 @@ async function applyCoupon(){
   refreshAppChrome(); renderPlanBox();
 }
 
-/* ---------------- Admin ---------------- */
-const ADMIN = {
-  users:[
-    {name:'Sharma General Store', email:'sharma@store.in', plan:'pro', credits:'∞', joined:'2026-11-02', invoices:212, city:'Karnal, Haryana'},
-    {name:'Anita Boutique', email:'anita@boutique.in', plan:'starter', credits:37, joined:'2026-11-18', invoices:64, city:'Panipat, Haryana'},
-    {name:'City Electronics', email:'city@elec.in', plan:'pro', credits:'∞', joined:'2026-10-11', invoices:431, city:'Delhi'},
-    {name:'Fresh Kart', email:'hello@freshkart.in', plan:'free', credits:1, joined:'2026-12-01', invoices:2, city:'Ambala, Haryana'},
-    {name:'Rohit Traders', email:'rohit@traders.in', plan:'starter', credits:112, joined:'2026-09-24', invoices:158, city:'Kurukshetra, Haryana'}
-  ],
-  orders:[
-    {id:'order_9f31', user:'Anita Boutique', kind:'Starter credits', amount:49, status:'PAID', date:'2026-12-05'},
-    {id:'order_9e88', user:'Sharma General Store', kind:'Pro monthly', amount:499, status:'PAID', date:'2026-12-03'},
-    {id:'order_9d02', user:'Rohit Traders', kind:'Starter credits', amount:200, status:'PAID', date:'2026-11-29'},
-    {id:'order_9c77', user:'Fresh Kart', kind:'Voice top-up', amount:99, status:'FAILED', date:'2026-12-06'}
-  ],
-  payments:[
-    {id:'pay_Ns81kd', order:'order_9f31', method:'UPI', amount:49, status:'SUCCESS', date:'2026-12-05 14:22'},
-    {id:'pay_Ns77qw', order:'order_9e88', method:'Card', amount:499, status:'SUCCESS', date:'2026-12-03 09:41'},
-    {id:'pay_Ns60zx', order:'order_9c77', method:'UPI', amount:99, status:'FAILED', date:'2026-12-06 18:03'}
-  ],
-  voice:[
-    {user:'Sharma General Store', used:64, limit:100, month:'Dec 2026'},
-    {user:'City Electronics', used:97, limit:100, month:'Dec 2026'},
-    {user:'Anita Boutique', used:0, limit:0, month:'Dec 2026'}
-  ]
-};
-let adminAuthed = false, adminCur = 'users';
-function openAdmin(){ toggleChat(false); $('adminOverlay').classList.add('open'); document.body.style.overflow='hidden'; if(adminAuthed) renderAdmin(); }
-function closeAdmin(){ $('adminOverlay').classList.remove('open'); document.body.style.overflow=''; }
-function adminSignIn(){
-  const em = $('admEmail').value.trim().toLowerCase();
-  if(em !== CONFIG.CONTACT.email){ toast('Use the admin email: ' + CONFIG.CONTACT.email); return; }
-  if(!$('admPass').value){ toast('Enter the admin password.'); return; }
-  adminAuthed = true; $('adminLogin').classList.add('hidden'); $('adminPanel').classList.remove('hidden'); renderAdmin();
-}
-function adminTab(name){
-  adminCur = name;
-  document.querySelectorAll('[data-atab]').forEach(b=>b.classList.toggle('on', b.dataset.atab===name));
-  renderAdmin();
-}
-function detail(title, obj){
-  $('detailTitle').textContent = title;
-  $('detailBody').innerHTML = '<dl class="kv">' + Object.entries(obj).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
-  openModal('detailModal');
-}
-function renderAdmin(){
-  if(!adminAuthed) return;
-  const pro = ADMIN.users.filter(u=>u.plan==='pro').length;
-  const revenue = ADMIN.orders.filter(o=>o.status==='PAID').reduce((s,o)=>s+o.amount,0);
-  $('adminStats').innerHTML = [
-    ['Users', ADMIN.users.length], ['Pro users', pro], ['Revenue', inr(revenue)], ['Active coupons', state.coupons.filter(c=>c.active).length]
-  ].map(x=>`<div class="stat"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
-  let h = '';
-  if(adminCur==='users'){
-    h = tableWrap(['Business','Email','Plan','Credits','Invoices','Joined'],
-      ADMIN.users.map((u,i)=>`<tr class="rowlink" onclick='detail("User — ${esc(u.name)}", ${JSON.stringify(u).replace(/'/g,"&#39;")})'><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td><span class="chip ${u.plan==='pro'?'':'grey'}">${u.plan}</span></td><td>${u.credits}</td><td>${u.invoices}</td><td>${u.joined}</td></tr>`).join(''));
-  } else if(adminCur==='orders'){
-    h = tableWrap(['Order','User','Kind','Amount','Status','Date'],
-      ADMIN.orders.map(o=>`<tr class="rowlink" onclick='detail("Order ${esc(o.id)}", ${JSON.stringify(o).replace(/'/g,"&#39;")})'><td class="mono">${esc(o.id)}</td><td>${esc(o.user)}</td><td>${esc(o.kind)}</td><td>${inr(o.amount)}</td><td><span class="chip ${o.status==='PAID'?'green':'red'}">${o.status}</span></td><td>${o.date}</td></tr>`).join(''));
-  } else if(adminCur==='payments'){
-    h = tableWrap(['Payment','Order','Method','Amount','Status','When'],
-      ADMIN.payments.map(p=>`<tr class="rowlink" onclick='detail("Payment ${esc(p.id)}", ${JSON.stringify(p).replace(/'/g,"&#39;")})'><td class="mono">${esc(p.id)}</td><td class="mono">${esc(p.order)}</td><td>${p.method}</td><td>${inr(p.amount)}</td><td><span class="chip ${p.status==='SUCCESS'?'green':'red'}">${p.status}</span></td><td>${p.date}</td></tr>`).join(''));
-  } else if(adminCur==='voice'){
-    h = tableWrap(['User','Used','Limit','Month'],
-      ADMIN.voice.map(v=>`<tr class="rowlink" onclick='detail("Voice usage — ${esc(v.user)}", ${JSON.stringify(v).replace(/'/g,"&#39;")})'><td><b>${esc(v.user)}</b></td><td>${v.used}</td><td>${v.limit||'—'}</td><td>${v.month}</td></tr>`).join(''));
-  } else if(adminCur==='coupons'){
-    h = tableWrap(['Code','Type','Value','Used / Max','Per user','Expiry',''],
-      state.coupons.map((c,i)=>`<tr><td class="mono"><b>${esc(c.code)}</b></td><td>${c.type}</td><td>${c.type==='percent'? c.value+'%' : c.value+' credits'}</td><td>${c.used} / ${c.maxUses}</td><td>${c.perUser}</td><td>${c.expiry||'—'}</td>
-        <td>${c.active?`<button class="btn btn-red btn-sm" onclick="deleteCoupon(${i})">Delete</button>`:'<span class="chip grey">Deleted</span>'}</td></tr>`).join(''));
-  }
-  $('adminTableHost').innerHTML = h;
-  $('couponFormCard').classList.toggle('hidden', adminCur!=='coupons');
-}
-function tableWrap(heads, rows){
-  return `<div class="tablewrap card" style="padding:8px 14px;"><table class="admin"><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-function createCoupon(){
-  const code = $('ncCode').value.trim().toUpperCase(); if(!code){ toast('Give the coupon a code.'); return; }
-  state.coupons.push({ code, type:$('ncType').value, value:parseInt($('ncValue').value,10)||0,
-    maxUses:parseInt($('ncMax').value,10)||100, used:0, perUser:parseInt($('ncPerUser').value,10)||1,
-    expiry:$('ncExpiry').value||null, active:true });
-  toast('Coupon ' + code + ' created.'); renderAdmin();
-}
-function deleteCoupon(i){ state.coupons[i].active = false; toast('Coupon soft-deleted.'); renderAdmin(); }
-
 /* ---------------- AI assistant chat ---------------- */
 let chatOpened = false;
 function toggleChat(force){
@@ -1720,7 +1532,7 @@ async function sendChat(){
   let reply = null;
   try{ const r = await fnFetch(CONFIG.FN.aiAssistant, { message: text, lang: state.lang }); if(r && r.reply) reply = r.reply; }catch(e){ reply = null; }
   if(!reply) reply = cannedAnswer(text);
-  if(!reply) reply = t('ai_nap') + ' Meanwhile: plans, credits, coupons, taxes and Voice AI are covered in the Help section on the home page.';
+  if(!reply) reply = t('ai_nap') + ' Meanwhile: plans, credits, coupons, taxes and Voice AI are covered on the Help page.';
   pushMsg('bot', reply);
 }
 
