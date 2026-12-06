@@ -942,6 +942,65 @@ async function fnFetch(url, body, authToken){
   }catch(e){ clearTimeout(to); throw e; }
 }
 
+/* ---------------- Profile cloud sync (same account, any device) ---------------- */
+let profileSaveTimer = null;
+function profileToRow(){
+  const p = state.profile;
+  return {
+    id: state.user.id,
+    business_name: p.business || null,
+    phone: ((p.dial||'+91') + ' ' + (p.phone||'')).trim(),
+    city: p.city || null,
+    state: p.state || null,
+    country: p.country || null,
+    signing_authority: p.signer || null,
+    logo_url: p.logo || null,
+    custom_links: (p.links||[]).filter(l=>l && (l.label||l.url)),
+    tax_settings: { taxesOn: state.taxesOn, taxes: state.taxes },
+    preferred_language: state.lang || 'en'
+  };
+}
+function applyProfileRow(r){
+  if(!r) return;
+  const p = state.profile;
+  if(r.business_name!=null) p.business = r.business_name||'';
+  if(r.phone!=null){
+    const m = String(r.phone).match(/^(\+\d{1,4})\s+(.+)$/);
+    if(m && typeof COUNTRIES!=='undefined' && COUNTRIES.some(c=>c[2]===m[1])){ p.dial = m[1]; p.phone = m[2]; }
+    else p.phone = r.phone||'';
+  }
+  if(r.city!=null) p.city = r.city||'';
+  if(r.state!=null) p.state = r.state||'';
+  if(r.country!=null) p.country = r.country||'';
+  if(r.signing_authority!=null){ p.signer = r.signing_authority||''; if(state.signature.mode==='type') state.signature.text = p.signer; }
+  if(r.logo_url!=null) p.logo = r.logo_url||null;
+  if(Array.isArray(r.custom_links)) p.links = r.custom_links;
+  if(r.tax_settings && typeof r.tax_settings==='object'){
+    if(typeof r.tax_settings.taxesOn==='boolean') state.taxesOn = r.tax_settings.taxesOn;
+    if(Array.isArray(r.tax_settings.taxes) && r.tax_settings.taxes.length) state.taxes = r.tax_settings.taxes;
+  }
+  if(r.preferred_language) state.lang = r.preferred_language;
+}
+async function loadProfileFromCloud(){
+  if(!sb || !state.user) return;
+  try{
+    const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).maybeSingle();
+    if(error || !data) return;
+    applyProfileRow(data);
+    fillSettingsFromProfile(); refreshAppChrome(); syncPreview(); renderLinks(); renderTaxes();
+  }catch(e){/* offline or blocked — local details stay as-is */}
+}
+function queueProfileSave(){
+  if(!sb || !state.user) return;
+  clearTimeout(profileSaveTimer);
+  profileSaveTimer = setTimeout(async ()=>{
+    try{
+      const { error } = await sb.from('profiles').upsert(profileToRow(), { onConflict:'id' });
+      if(error) console.warn('profile sync failed', error.message);
+    }catch(e){/* offline — retries on the next change */}
+  }, 800);
+}
+
 /* ---------------- Marquee ---------------- */
 const BENEFITS = [
  ['M12 3l2.5 5.5L20 9.5l-4 4 1 5.8L12 16.5 7 19.3 8 13.5 4 9.5l5.5-1z','GST-ready bills','Proper tax breakup with CGST / SGST / IGST handled for you.'],
@@ -1108,6 +1167,7 @@ function renderBuilderPreview(){
   const host = $('builderPreview'); if(!host) return;
   host.innerHTML = receiptHTML({ docType:'invoice', number:'INV-0001', customer:'', mobile:'', date:new Date().toISOString().slice(0,10),
     items:[{name:'', qty:1, price:''}], payStatus:'paid', due:null, txn:'UPI' });
+  queueProfileSave();
 }
 function stepNav(dir, skip){
   if(dir>0 && bStep<5){ bStep++; } else if(dir<0 && bStep>0){ bStep--; }
@@ -1129,7 +1189,7 @@ function onLogoFile(input, where){
     state.profile.logo = c.toDataURL('image/png');
     URL.revokeObjectURL(img.src);
     if(where==='builder'){ renderStep(); } else { $('setLogoImg').src = state.profile.logo; toast(t('saved')); }
-    syncPreview();
+    syncPreview(); queueProfileSave();
   };
   img.src = URL.createObjectURL(f);
 }
@@ -1163,6 +1223,7 @@ function finishLogin(user){
   state.user = user;
   closeModal('loginModal'); closeBuilder();
   enterApp();
+  loadProfileFromCloud();
   toast(t('welcome'));
 }
 function enterApp(){
@@ -1479,30 +1540,32 @@ function fillSettingsFromProfile(){
   $('taxOn').checked = state.taxesOn;
   renderLinks();
 }
-function profileField(k, v){ state.profile[k]=v; if(k==='signer' && state.signature.mode==='type'){ state.signature.text=v; $('sigPreview').textContent=v; } refreshAppChrome(); syncPreview(); }
-function toggleTaxEngine(on){ state.taxesOn = on; syncPreview(); }
+function profileField(k, v){ state.profile[k]=v; if(k==='signer' && state.signature.mode==='type'){ state.signature.text=v; $('sigPreview').textContent=v; } refreshAppChrome(); syncPreview(); queueProfileSave(); }
+function toggleTaxEngine(on){ state.taxesOn = on; syncPreview(); queueProfileSave(); }
 function renderTaxes(){
   const host = $('taxHost'); if(!host) return;
   host.innerHTML = state.taxes.map((x,i)=>`
     <div class="taxrow">
-      <input value="${esc(x.name)}" placeholder="Tax name" onchange="state.taxes[${i}].name=this.value;syncPreview()" />
-      <input type="number" min="0" step="any" value="${x.rate}" onchange="state.taxes[${i}].rate=parseFloat(this.value)||0;syncPreview()" />
-      <select onchange="state.taxes[${i}].side=this.value;syncPreview()">
+      <input value="${esc(x.name)}" placeholder="Tax name" onchange="state.taxes[${i}].name=this.value;syncPreview();queueProfileSave()" />
+      <input type="number" min="0" step="any" value="${x.rate}" onchange="state.taxes[${i}].rate=parseFloat(this.value)||0;syncPreview();queueProfileSave()" />
+      <select onchange="state.taxes[${i}].side=this.value;syncPreview();queueProfileSave()">
         <option value="client" ${x.side==='client'?'selected':''}>Client side</option>
         <option value="owner" ${x.side==='owner'?'selected':''}>Owner side</option>
       </select>
       <button class="del" style="background:rgba(198,47,59,.1);border:1px solid rgba(198,47,59,.35);color:var(--red);border-radius:9px;" onclick="state.taxes.splice(${i},1);renderTaxes();syncPreview()" aria-label="Remove tax">×</button>
     </div>`).join('') || '<p style="color:var(--muted);font-size:13.5px;">No taxes yet.</p>';
+  queueProfileSave();
 }
-function addTax(){ state.taxes.push({name:'Tax', rate:0, side:'client'}); renderTaxes(); }
+function addTax(){ state.taxes.push({name:'Tax', rate:0, side:'client'}); renderTaxes(); queueProfileSave(); }
 function renderLinks(){
   const host = $('linksHost'); if(!host) return;
   host.innerHTML = (state.profile.links||[]).map((l,i)=>`
     <div class="rowflex" style="margin-bottom:8px;">
-      <input value="${esc(l.label||'')}" placeholder="${t('link_label')}" onchange="state.profile.links[${i}].label=this.value;syncPreview()" />
-      <input value="${esc(l.url||'')}" placeholder="https://…" onchange="state.profile.links[${i}].url=this.value;syncPreview()" />
+      <input value="${esc(l.label||'')}" placeholder="${t('link_label')}" onchange="state.profile.links[${i}].label=this.value;syncPreview();queueProfileSave()" />
+      <input value="${esc(l.url||'')}" placeholder="https://…" onchange="state.profile.links[${i}].url=this.value;syncPreview();queueProfileSave()" />
       <button class="del" style="background:rgba(198,47,59,.1);border:1px solid rgba(198,47,59,.35);color:var(--red);border-radius:9px;" onclick="state.profile.links.splice(${i},1);renderLinks();syncPreview()" aria-label="Remove link">×</button>
     </div>`).join('') || '<p style="color:var(--muted);font-size:13.5px;">No custom links yet.</p>';
+  queueProfileSave();
 }
 function addLink(){ state.profile.links = state.profile.links||[]; state.profile.links.push({label:'', url:''}); renderLinks(); }
 function addPreset(){
@@ -1643,7 +1706,7 @@ renderBuilderPreview();
 $('invDate').value = new Date().toISOString().slice(0,10);
 addItem('',1,'');
 // Pick up an existing Supabase session (e.g. returning from Google OAuth).
-if(sb){ sb.auth.getSession().then(({data})=>{ if(data && data.session){ state.user=data.session.user; enterApp(); } }).catch(()=>{}); }
+if(sb){ sb.auth.getSession().then(({data})=>{ if(data && data.session){ state.user=data.session.user; enterApp(); loadProfileFromCloud(); } }).catch(()=>{}); }
 // Hero printer animation: plays once per session, then fades out (inline in the hero — no intro overlay, page loads directly).
 (function(){ const el=$('heroAnim'); if(!el) return;
   try{ if(sessionStorage.getItem('vaanHeroPlayed')){ el.remove(); return; } }catch(e){}
