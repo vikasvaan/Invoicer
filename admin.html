@@ -92,24 +92,7 @@ header.site{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(-
 .drawer .panel a{display:block;color:#f5edd3;text-decoration:none;padding:13px 6px;border-bottom:1px solid #26336b;font-weight:600;}
 .drawer .panel a:hover{color:var(--gold);}
 
-/* ---------- Print intro ---------- */
-#printIntro{position:fixed;inset:0;z-index:200;pointer-events:none;background:radial-gradient(800px 500px at 50% 0%, #16235c, var(--navy));display:grid;place-items:start center;overflow:hidden;animation:introGone .45s ease 1.3s both;}
-@keyframes introGone{to{opacity:0;visibility:hidden;}}
-#printIntro .slot{margin-top:11vh;width:min(340px,86vw);}
-#printIntro .slotbar{height:16px;border-radius:8px;background:#05081a;border:1px solid var(--gold);position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.6);}
-#printIntro .headbar{height:7px;margin:2px 14px 0;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold),#ffe98a,var(--gold),transparent);position:relative;z-index:3;animation:headscan .8s ease-in-out 2 alternate;}
-#printIntro .paperfeed{margin:0 auto;width:88%;background:#fffdf4;color:#22242e;border-radius:0 0 6px 6px;padding:20px 18px 26px;position:relative;
-  box-shadow:0 24px 40px rgba(0,0,0,.45);animation:feed 1.05s cubic-bezier(.2,.8,.3,1) both;overflow:hidden;}
-#printIntro .paperfeed .wm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:64px;font-weight:700;color:rgba(212,175,55,.16);letter-spacing:.14em;transform:rotate(-18deg);}
-#printIntro .paperfeed .ln{height:9px;border-radius:5px;background:#e8e2cf;margin:9px 0;}
-#printIntro .paperfeed .ln.s{width:55%;} #printIntro .paperfeed .ln.m{width:78%;}
-#printIntro .paperfeed h4{font-family:'Cinzel',serif;margin:2px 0 4px;color:#0A1128;letter-spacing:.06em;position:relative;}
-#printIntro .paperfeed p{margin:0;font-size:12px;color:#6a6f80;position:relative;}
-#printIntro .fadewrap{animation:introFade .4s ease 1.2s both;width:100%;display:grid;place-items:start center;}
-@keyframes feed{from{transform:translateY(-108%);}to{transform:translateY(0);}}
-@keyframes headscan{from{transform:translateX(-16px);opacity:.5;}to{transform:translateX(16px);opacity:1;}}
-@keyframes introFade{to{opacity:0;visibility:hidden;}}
-@media (prefers-reduced-motion: reduce){ #printIntro{display:none;} *{animation-duration:.001s !important;} }
+/* (No intro/loading overlay — pages load directly.) */
 
 /* ---------- Hero ---------- */
 .hero{padding:44px 0 10px;text-align:center;}
@@ -295,6 +278,7 @@ table.admin tr.rowlink{cursor:pointer;} table.admin tr.rowlink:hover td{backgrou
 .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px;}
 .kv dt{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px;}
 .kv dd{margin:0;font-weight:600;word-break:break-word;}
+.rawjson{background:#0A1128;color:#c9d4ff;font-family:'JetBrains Mono',monospace;font-size:11.5px;border-radius:10px;padding:12px;margin-top:12px;overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;}
 pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-size:12px;overflow-x:auto;font-family:'JetBrains Mono',monospace;line-height:1.55;}
 .taxrow{display:grid;grid-template-columns:1fr 76px 108px 38px;gap:8px;margin-bottom:8px;align-items:center;}
 .taxrow input,.taxrow select{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 9px;width:100%;}
@@ -351,6 +335,8 @@ pre.code{background:#0A1128;color:#d8e0ff;border-radius:10px;padding:14px;font-s
             <div class="field"><label>Value (% off or credits)</label><input type="number" id="ncValue" value="10" /></div>
             <div class="field"><label>Max uses</label><input type="number" id="ncMax" value="100" /></div>
             <div class="field"><label>Per-user limit</label><input type="number" id="ncPerUser" value="1" /></div>
+            <div class="field"><label>Min spend (₹, optional)</label><input type="number" id="ncMin" placeholder="0" /></div>
+            <div class="field"><label>Applies to</label><select id="ncApplies"><option value="both">Both (PAYG + Pro)</option><option value="payg">PAYG only</option><option value="pro">Pro only</option></select></div>
             <div class="field"><label>Expiry</label><input type="date" id="ncExpiry" /></div>
           </div>
           <button class="btn btn-gold" onclick="createCoupon()">Create coupon</button>
@@ -399,9 +385,10 @@ function closeModal(id){ $(id).classList.remove('open'); }
 function tableWrap(heads, rows){
   return `<div class="tablewrap card" style="padding:8px 14px;"><table class="admin"><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-function detail(title, obj){
+function detail(title, obj, raw){
   $('detailTitle').textContent = title;
-  $('detailBody').innerHTML = '<dl class="kv">' + Object.entries(obj).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v==null?'—':v)}</dd>`).join('') + '</dl>';
+  $('detailBody').innerHTML = '<dl class="kv">' + Object.entries(obj).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v==null?'—':v)}</dd>`).join('') + '</dl>'
+    + (raw ? '<h4 class="cz" style="margin:16px 0 8px;font-size:14px;">Raw record (JSON)</h4><pre class="rawjson">' + esc(JSON.stringify(raw, null, 2)) + '</pre>' : '');
   openModal('detailModal');
 }
 function rowObj(o){ return JSON.stringify(o).replace(/'/g,"&#39;"); }
@@ -479,44 +466,43 @@ function renderAdmin(){
     h = tableWrap(['Business','Email','Plan','Credits','Invoices','Joined'],
       cache.profiles.map(u=>{
         const o = { business:u.business_name||'', email:u.email||'', plan:u.plan||'free', credits: bal[u.id]!=null?bal[u.id]:'—', invoices: invCount[u.id]||0, joined:(u.created_at||'').slice(0,10), id:u.id };
-        return `<tr class="rowlink" onclick='detail("User — ${esc(u.business_name||u.email||'user')}", ${rowObj(o)})'><td><b>${esc(u.business_name||'—')}</b></td><td>${esc(u.email||'')}</td><td><span class="chip ${u.plan==='pro'?'':'grey'}">${esc(u.plan||'free')}</span></td><td>${o.credits}</td><td>${o.invoices}</td><td>${o.joined}</td></tr>`;
+        return `<tr class="rowlink" onclick='detail("User — ${esc(u.business_name||u.email||'user')}", ${rowObj(o)}, ${rowObj(u)})'><td><b>${esc(u.business_name||'—')}</b></td><td>${esc(u.email||'')}</td><td><span class="chip ${u.plan==='pro'?'':'grey'}">${esc(u.plan||'free')}</span></td><td>${o.credits}</td><td>${o.invoices}</td><td>${o.joined}</td></tr>`;
       }).join('') || '<tr><td colspan="6" style="color:var(--muted);">No users yet.</td></tr>');
   } else if(adminCur==='orders'){
     h = tableWrap(['Order','User','Kind','Amount','Status','Date'],
       cache.payments.map(o=>{
         const u = byId[o.user_id];
         const obj = { order:o.cashfree_order_id||o.id, user:(u&&(u.business_name||u.email))||o.user_id, kind:o.kind||'', amount:(Number(o.amount_paise)||0)/100, credits:o.credits, status:o.status||'', date:(o.created_at||'').slice(0,10) };
-        return `<tr class="rowlink" onclick='detail("Order ${esc(o.cashfree_order_id||o.id)}", ${rowObj(obj)})'><td class="mono">${esc(o.cashfree_order_id||String(o.id).slice(0,12))}</td><td>${esc(obj.user)}</td><td>${esc(o.kind||'')}</td><td>${inr(obj.amount)}</td><td><span class="chip ${o.status==='paid'?'green':'red'}">${esc(o.status||'')}</span></td><td>${obj.date}</td></tr>`;
+        return `<tr class="rowlink" onclick='detail("Order ${esc(o.cashfree_order_id||o.id)}", ${rowObj(obj)}, ${rowObj(o)})'><td class="mono">${esc(o.cashfree_order_id||String(o.id).slice(0,12))}</td><td>${esc(obj.user)}</td><td>${esc(o.kind||'')}</td><td>${inr(obj.amount)}</td><td><span class="chip ${o.status==='paid'?'green':'red'}">${esc(o.status||'')}</span></td><td>${obj.date}</td></tr>`;
       }).join('') || '<tr><td colspan="6" style="color:var(--muted);">No orders yet.</td></tr>');
   } else if(adminCur==='payments'){
     h = tableWrap(['Payment','Order','Amount','Status','When'],
       cache.payments.map(p=>{
         const obj = { payment:p.cashfree_payment_id||p.id, order:p.cashfree_order_id||'', amount:(Number(p.amount_paise)||0)/100, credits:p.credits, kind:p.kind||'', status:p.status||'', when:p.created_at||'' };
-        return `<tr class="rowlink" onclick='detail("Payment ${esc(p.cashfree_payment_id||p.id)}", ${rowObj(obj)})'><td class="mono">${esc(p.cashfree_payment_id||String(p.id).slice(0,12))}</td><td class="mono">${esc(p.cashfree_order_id||'')}</td><td>${inr(obj.amount)}</td><td><span class="chip ${p.status==='paid'?'green':'red'}">${esc(p.status||'')}</span></td><td>${esc((p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;
+        return `<tr class="rowlink" onclick='detail("Payment ${esc(p.cashfree_payment_id||p.id)}", ${rowObj(obj)}, ${rowObj(p)})'><td class="mono">${esc(p.cashfree_payment_id||String(p.id).slice(0,12))}</td><td class="mono">${esc(p.cashfree_order_id||'')}</td><td>${inr(obj.amount)}</td><td><span class="chip ${p.status==='paid'?'green':'red'}">${esc(p.status||'')}</span></td><td>${esc((p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;
       }).join('') || '<tr><td colspan="5" style="color:var(--muted);">No payments yet.</td></tr>');
   } else if(adminCur==='voice'){
-    const agg = {};
-    cache.voice.forEach(v=>{
-      const u = byId[v.user_id];
-      const key = ((u&&(u.business_name||u.email))||v.user_id) + '|' + (v.created_at||'').slice(0,7);
-      agg[key] = agg[key] || { user:(u&&(u.business_name||u.email))||v.user_id, month:(v.created_at||'').slice(0,7), used:0, limit:(u&&u.plan==='pro')?100:0 };
-      agg[key].used++;
-    });
-    h = tableWrap(['User','Used','Limit','Month'],
-      Object.values(agg).map(v=>{
-        const obj = { user:v.user, used:v.used, limit:v.limit, month:v.month };
-        return `<tr class="rowlink" onclick='detail("Voice usage — ${esc(v.user)}", ${rowObj(obj)})'><td><b>${esc(v.user)}</b></td><td>${v.used}</td><td>${v.limit||'—'}</td><td>${esc(v.month)}</td></tr>`;
+    // Per-attempt log: every voice attempt, newest first. Tap a row for the full record.
+    const thisMonth = (new Date().toISOString().slice(0,7));
+    const monthCount = cache.voice.filter(v=>(v.created_at||'').slice(0,7)===thisMonth).length;
+    h = `<p style="color:var(--muted);font-size:13.5px;">${cache.voice.length} voice attempts logged · ${monthCount} this month (${thisMonth}). Pro limit is 100/month per user.</p>`
+      + tableWrap(['When','User','Invoice',''],
+      cache.voice.map(v=>{
+        const u = byId[v.user_id];
+        const name = (u&&(u.business_name||u.email))||v.user_id;
+        const obj = { user:name, when:(v.created_at||'').replace('T',' ').slice(0,19), invoice_id:v.invoice_id||'—' };
+        return `<tr class="rowlink" onclick='detail("Voice attempt — ${esc(name)}", ${rowObj(obj)}, ${rowObj(v)})'><td class="mono">${esc((v.created_at||'').slice(0,16).replace('T',' '))}</td><td><b>${esc(name)}</b></td><td class="mono">${esc(v.invoice_id?String(v.invoice_id).slice(0,12):'—')}</td><td></td></tr>`;
       }).join('') || '<tr><td colspan="4" style="color:var(--muted);">No voice usage yet.</td></tr>');
   } else if(adminCur==='coupons'){
-    h = tableWrap(['Code','Type','Value','Used / Max','Per user','Expiry',''],
+    h = tableWrap(['Code','Type','Value','Used / Max','Per user','Min spend','Applies to','Expiry','Status',''],
       cache.coupons.map(c=>{
         const used = cache.redemptions.filter(r=>r.coupon_id===c.id).length;
         const type = (c.percent_off>0 && c.free_credits>0) ? 'Both' : (c.percent_off>0 ? '% discount' : 'Free credits');
         const val = (c.percent_off>0 && c.free_credits>0) ? (c.percent_off+'% + '+c.free_credits+' credits') : (c.percent_off>0 ? c.percent_off+'%' : c.free_credits+' credits');
-        const obj = { code:c.code, type, value:val, used, max_uses:c.max_uses, per_user_limit:c.per_user_limit, expires_at:c.expires_at||'', deleted_at:c.deleted_at||'' };
-        return `<tr class="rowlink" onclick='detail("Coupon ${esc(c.code)}", ${rowObj(obj)})'><td class="mono"><b>${esc(c.code)}</b></td><td>${type}</td><td>${esc(val)}</td><td>${used} / ${c.max_uses==null?'∞':c.max_uses}</td><td>${c.per_user_limit==null?'—':c.per_user_limit}</td><td>${esc((c.expires_at||'').slice(0,10)||'—')}</td>
-        <td>${c.deleted_at?'<span class="chip grey">Deleted</span>':`<button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteCoupon('${c.id}')">Delete</button>`}</td></tr>`;
-      }).join('') || '<tr><td colspan="7" style="color:var(--muted);">No coupons yet.</td></tr>');
+        const obj = { code:c.code, type, value:val, used, max_uses:c.max_uses, per_user_limit:c.per_user_limit, min_spend:c.min_spend, applies_to:c.applies_to, expires_at:c.expires_at||'', deleted_at:c.deleted_at||'' };
+        return `<tr class="rowlink" onclick='detail("Coupon ${esc(c.code)}", ${rowObj(obj)}, ${rowObj(c)})'><td class="mono"><b>${esc(c.code)}</b></td><td>${type}</td><td>${esc(val)}</td><td>${used} / ${c.max_uses==null?'∞':c.max_uses}</td><td>${c.per_user_limit==null?'—':c.per_user_limit}</td><td>${c.min_spend!=null?inr(c.min_spend):'—'}</td><td>${esc(c.applies_to||'both')}</td><td>${esc((c.expires_at||'').slice(0,10)||'—')}</td><td>${c.deleted_at?'<span class="chip grey">Disabled</span>':'<span class="chip green">Active</span>'}</td>
+        <td>${c.deleted_at?`<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();toggleCoupon('${c.id}',false)">Enable</button>`:`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleCoupon('${c.id}',true)">Disable</button>`} <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteCoupon('${c.id}')">Delete</button></td></tr>`;
+      }).join('') || '<tr><td colspan="10" style="color:var(--muted);">No coupons yet.</td></tr>');
   }
   $('adminTableHost').innerHTML = h;
   $('couponFormCard').classList.toggle('hidden', adminCur!=='coupons');
@@ -532,9 +518,18 @@ async function createCoupon(){
     free_credits: (type==='credits'||type==='both') ? val : 0,
     max_uses: parseInt($('ncMax').value,10)||null,
     per_user_limit: parseInt($('ncPerUser').value,10)||1,
-    expires_at: $('ncExpiry').value ? new Date($('ncExpiry').value+'T23:59:59').toISOString() : null
+    expires_at: $('ncExpiry').value ? new Date($('ncExpiry').value+'T23:59:59').toISOString() : null,
+    min_spend: parseInt($('ncMin').value,10)||null,
+    applies_to: $('ncApplies').value || 'both'
   };
-  const { error } = await sb.from('coupons').insert(row);
+  let { error } = await sb.from('coupons').insert(row);
+  if(error && /column|applies_to|min_spend/i.test(error.message||'')){
+    // Live DB may not have the new coupon columns yet — retry with the legacy fields only.
+    const legacy = { code:row.code, percent_off:row.percent_off, free_credits:row.free_credits, max_uses:row.max_uses, per_user_limit:row.per_user_limit, expires_at:row.expires_at };
+    const r2 = await sb.from('coupons').insert(legacy);
+    if(!r2.error){ toast('Coupon ' + code + ' created (min-spend / applies-to not saved — run the new coupon-columns SQL in Supabase first).'); await loadAll(); renderAdmin(); return; }
+    error = r2.error;
+  }
   if(error){ toast('Could not create coupon: ' + error.message); return; }
   toast('Coupon ' + code + ' created.');
   await loadAll(); renderAdmin();
@@ -543,6 +538,12 @@ async function deleteCoupon(id){
   const { error } = await sb.from('coupons').update({ deleted_at: new Date().toISOString() }).eq('id', id);
   if(error){ toast('Could not delete coupon: ' + error.message); return; }
   toast('Coupon soft-deleted.');
+  await loadAll(); renderAdmin();
+}
+async function toggleCoupon(id, disable){
+  const { error } = await sb.from('coupons').update({ deleted_at: disable ? new Date().toISOString() : null }).eq('id', id);
+  if(error){ toast('Could not update coupon: ' + error.message); return; }
+  toast(disable ? 'Coupon disabled.' : 'Coupon enabled.');
   await loadAll(); renderAdmin();
 }
 </script>

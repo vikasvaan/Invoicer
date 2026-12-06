@@ -91,24 +91,7 @@ header.site{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(-
 .drawer .panel a{display:block;color:#f5edd3;text-decoration:none;padding:13px 6px;border-bottom:1px solid #26336b;font-weight:600;}
 .drawer .panel a:hover{color:var(--gold);}
 
-/* ---------- Print intro ---------- */
-#printIntro{position:fixed;inset:0;z-index:200;pointer-events:none;background:radial-gradient(800px 500px at 50% 0%, #16235c, var(--navy));display:grid;place-items:start center;overflow:hidden;animation:introGone .45s ease 1.3s both;}
-@keyframes introGone{to{opacity:0;visibility:hidden;}}
-#printIntro .slot{margin-top:11vh;width:min(340px,86vw);}
-#printIntro .slotbar{height:16px;border-radius:8px;background:#05081a;border:1px solid var(--gold);position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.6);}
-#printIntro .headbar{height:7px;margin:2px 14px 0;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold),#ffe98a,var(--gold),transparent);position:relative;z-index:3;animation:headscan .8s ease-in-out 2 alternate;}
-#printIntro .paperfeed{margin:0 auto;width:88%;background:#fffdf4;color:#22242e;border-radius:0 0 6px 6px;padding:20px 18px 26px;position:relative;
-  box-shadow:0 24px 40px rgba(0,0,0,.45);animation:feed 1.05s cubic-bezier(.2,.8,.3,1) both;overflow:hidden;}
-#printIntro .paperfeed .wm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:64px;font-weight:700;color:rgba(212,175,55,.16);letter-spacing:.14em;transform:rotate(-18deg);}
-#printIntro .paperfeed .ln{height:9px;border-radius:5px;background:#e8e2cf;margin:9px 0;}
-#printIntro .paperfeed .ln.s{width:55%;} #printIntro .paperfeed .ln.m{width:78%;}
-#printIntro .paperfeed h4{font-family:'Cinzel',serif;margin:2px 0 4px;color:#0A1128;letter-spacing:.06em;position:relative;}
-#printIntro .paperfeed p{margin:0;font-size:12px;color:#6a6f80;position:relative;}
-#printIntro .fadewrap{animation:introFade .4s ease 1.2s both;width:100%;display:grid;place-items:start center;}
-@keyframes feed{from{transform:translateY(-108%);}to{transform:translateY(0);}}
-@keyframes headscan{from{transform:translateX(-16px);opacity:.5;}to{transform:translateX(16px);opacity:1;}}
-@keyframes introFade{to{opacity:0;visibility:hidden;}}
-@media (prefers-reduced-motion: reduce){ #printIntro{display:none;} *{animation-duration:.001s !important;} }
+/* (No intro/loading overlay — pages load directly.) */
 
 /* ---------- Hero ---------- */
 .hero{padding:44px 0 10px;text-align:center;}
@@ -153,6 +136,11 @@ section.block .sub{color:var(--muted);margin:0 0 20px;max-width:640px;}
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 16px;margin-bottom:10px;}
 .faq summary{font-weight:600;cursor:pointer;padding:8px 0;}
 .faq p{color:var(--muted);margin:4px 0 12px;}
+.howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.howstep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 14px;text-align:center;}
+.how-num{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--gold);font-family:'Cinzel',serif;font-weight:700;font-size:17px;display:grid;place-items:center;margin:0 auto 10px;}
+.howstep h4{margin:0 0 6px;font-size:15px;}
+.howstep p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5;}
 
 /* ---------- Footer ---------- */
 footer.site{background:var(--navy);color:#cfd6f2;margin-top:40px;border-top:3px solid var(--gold);}
@@ -340,6 +328,50 @@ canvas#revChart{max-height:260px;}
           <summary data-i18n="faq_pay_q">How do payments work?</summary>
           <p data-i18n="faq_pay_a">Credit packs and Pro are paid securely through Cashfree (UPI, cards, netbanking). Credits are added only after the payment is confirmed on the server.</p>
         </details>
+        <details>
+          <summary data-i18n="faq_sig_q">How do I change my signature?</summary>
+          <p data-i18n="faq_sig_a">Type it, draw it, or upload an image in Settings → Signature. It prints in script font under AUTHORIZED BY on every invoice.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_coupon_q">How do coupons work?</summary>
+          <p data-i18n="faq_coupon_a">Admin-created codes give free credits, a % discount, or both. They are checked on the server before a payment, so they can't be faked. A coupon can need a minimum spend or apply only to PAYG or Pro.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_install_q">Can I install the app on my phone?</summary>
+          <p data-i18n="faq_install_a">Yes — VAAN Invoicer is a PWA. From your phone browser, tap Add to Home Screen. Your template and drafts stay saved, and you can draft invoices offline.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_links_q">How do I add my UPI link or website to invoices?</summary>
+          <p data-i18n="faq_links_a">Go to Settings → Custom links and add a label and URL (for example, your UPI payment link). Links print at the bottom of every invoice, just above the watermark.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_proexp_q">What happens when Pro expires?</summary>
+          <p data-i18n="faq_proexp_a">You see a reminder banner 3 days before it ends. When it expires, you drop back to the free plan — your templates, invoices and remaining credits stay. Renew from Settings → Plan &amp; credits.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="cz" data-i18n="how_h">How VAAN works</h2>
+      <p class="sub" data-i18n="how_sub">Four steps from template to paid — and a plan for every stage.</p>
+      <div class="howgrid">
+        <div class="howstep"><div class="how-num">1</div><h4 data-i18n="how_s1">Build your template</h4><p data-i18n="how_s1_p">6 quick steps — name, logo, phone, city, signature. Skip anything you like.</p></div>
+        <div class="howstep"><div class="how-num">2</div><h4 data-i18n="how_s2">Bill your customer</h4><p data-i18n="how_s2_p">Add items, or speak them with Voice AI. Paid or To Be Paid, your call.</p></div>
+        <div class="howstep"><div class="how-num">3</div><h4 data-i18n="how_s3">Get paid</h4><p data-i18n="how_s3_p">Cash, UPI or card — with a PAYMENT RECEIPT, amount in words and your signature.</p></div>
+        <div class="howstep"><div class="how-num">4</div><h4 data-i18n="how_s4">Track it</h4><p data-i18n="how_s4_p">Dashboard shows sales, chase list and owner-side taxes — all in one place.</p></div>
+      </div>
+      <div class="card" style="margin-top:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Plans at a glance" style="flex:0 0 auto;">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#D4AF37" stroke-width="22" stroke-dasharray="96.3 289" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#0A1128" stroke-width="22" stroke-dasharray="96.3 289" stroke-dashoffset="-96.3" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#c62f3b" stroke-width="22" stroke-dasharray="96.3 289" stroke-dashoffset="-192.6" />
+          <text x="60" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#0A1128" font-family="Cinzel, serif">3 PLANS</text>
+        </svg>
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;margin:5px 0;"><span style="width:12px;height:12px;border-radius:3px;background:#D4AF37;display:inline-block;"></span><span data-i18n="donut_free">Free — 3 credits to start</span></div>
+          <div style="display:flex;gap:8px;align-items:center;margin:5px 0;"><span style="width:12px;height:12px;border-radius:3px;background:#0A1128;display:inline-block;"></span><span data-i18n="donut_starter">Starter — ₹1 = 1 credit, never expires</span></div>
+          <div style="display:flex;gap:8px;align-items:center;margin:5px 0;"><span style="width:12px;height:12px;border-radius:3px;background:#c62f3b;display:inline-block;"></span><span data-i18n="donut_pro">Pro — ₹499/month, unlimited invoices</span></div>
+        </div>
       </div>
     </section>
 
@@ -421,6 +453,12 @@ faq_cr_q:'When is a credit used?',faq_cr_a:'Only when an invoice is exported for
 faq_voice_q:'How does Voice AI work?',faq_voice_a:'Pro members tap the voice button and speak naturally — even in Hinglish: “Raju ke liye 4 shoes 1500 ka”. VAAN fills in the customer, items and price automatically and marks it Paid. You can edit everything before saving.',
 faq_tax_q:'Can I add my own taxes?',faq_tax_a:'Yes — unlimited custom taxes in Settings. Client-side taxes print on the invoice; owner-side taxes stay hidden from customers and are tracked privately on your dashboard. Presets include India GST and Italy IVA.',
 faq_pay_q:'How do payments work?',faq_pay_a:'Credit packs and Pro are paid securely through Cashfree (UPI, cards, netbanking). Credits are added only after the payment is confirmed on the server.',
+faq_sig_q:'How do I change my signature?',faq_sig_a:'Type it, draw it, or upload an image in Settings → Signature. It prints in script font under AUTHORIZED BY on every invoice.',
+faq_coupon_q:'How do coupons work?',faq_coupon_a:'Admin-created codes give free credits, a % discount, or both. They are checked on the server before a payment, so they can\'t be faked. A coupon can need a minimum spend or apply only to PAYG or Pro.',
+faq_install_q:'Can I install the app on my phone?',faq_install_a:'Yes — VAAN Invoicer is a PWA. From your phone browser, tap Add to Home Screen. Your template and drafts stay saved, and you can draft invoices offline.',
+faq_links_q:'How do I add my UPI link or website to invoices?',faq_links_a:'Go to Settings → Custom links and add a label and URL (for example, your UPI payment link). Links print at the bottom of every invoice, just above the watermark.',
+faq_proexp_q:'What happens when Pro expires?',faq_proexp_a:'You see a reminder banner 3 days before it ends. When it expires, you drop back to the free plan — your templates, invoices and remaining credits stay. Renew from Settings → Plan & credits.',
+how_h:'How VAAN works',how_sub:'Four steps from template to paid — and a plan for every stage.',how_s1:'Build your template',how_s1_p:'6 quick steps — name, logo, phone, city, signature. Skip anything you like.',how_s2:'Bill your customer',how_s2_p:'Add items, or speak them with Voice AI. Paid or To Be Paid, your call.',how_s3:'Get paid',how_s3_p:'Cash, UPI or card — with a PAYMENT RECEIPT, amount in words and your signature.',how_s4:'Track it',how_s4_p:'Dashboard shows sales, chase list and owner-side taxes — all in one place.',donut_free:'Free — 3 credits to start',donut_starter:'Starter — ₹1 = 1 credit, never expires',donut_pro:'Pro — ₹499/month, unlimited invoices',
 foot_tag:'Invoices & quotations for shops, freelancers and service businesses.',
 builder_h:'Create Your Template',back:'Back',skip:'Skip',next:'Next',save_finish:'Save & Finish',live_preview:'LIVE PREVIEW',close:'Close',
 login_h:'Welcome to VAAN Invoicer',login_p:'Sign in to save your template, sync your invoices and use your credits on any device.',google_btn:'Continue with Google',or_email:'or with email',email:'Email',password:'Password',
@@ -450,6 +488,12 @@ faq_cr_q:'क्रेडिट कब कटता है?',faq_cr_a:'सिर
 faq_voice_q:'वॉइस AI कैसे काम करता है?',faq_voice_a:'Pro सदस्य वॉइस बटन दबाकर स्वाभाविक रूप से बोलते हैं — हिंग्लिश में भी: “Raju ke liye 4 shoes 1500 ka”। VAAN ग्राहक, आइटम और कीमत अपने आप भर देता है और Paid मार्क करता है। सेव करने से पहले आप सब कुछ बदल सकते हैं।',
 faq_tax_q:'क्या मैं अपने टैक्स जोड़ सकता हूँ?',faq_tax_a:'हाँ — Settings में अनलिमिटेड कस्टम टैक्स। क्लाइंट-साइड टैक्स इनवॉइस पर छपते हैं; ओनर-साइड टैक्स ग्राहकों से छिपे रहते हैं और डैशबोर्ड पर निजी रूप से ट्रैक होते हैं। प्रीसेट में India GST और Italy IVA शामिल हैं।',
 faq_pay_q:'भुगतान कैसे होता है?',faq_pay_a:'क्रेडिट पैक और Pro का भुगतान Cashfree से सुरक्षित रूप से होता है (UPI, कार्ड, नेटबैंकिंग)। क्रेडिट तभी जुड़ते हैं जब सर्वर पर भुगतान कन्फ़र्म हो जाता है।',
+faq_sig_q:'अपना हस्ताक्षर कैसे बदलूँ?',faq_sig_a:'Settings → Signature में जाएं — टाइप करें, ड्रॉ करें या इमेज अपलोड करें। यह हर इनवॉइस पर AUTHORIZED BY के नीचे स्क्रिप्ट फ़ॉन्ट में छपता है।',
+faq_coupon_q:'कूपन कैसे काम करते हैं?',faq_coupon_a:'एडमिन द्वारा बनाए गए कोड फ्री क्रेडिट, % छूट या दोनों देते हैं। भुगतान से पहले इन्हें सर्वर पर जांचा जाता है, इसलिए इन्हें फेक नहीं किया जा सकता। कूपन पर न्यूनतम खर्च या PAYG/Pro सीमा भी हो सकती है।',
+faq_install_q:'क्या मैं ऐप को फोन में इंस्टॉल कर सकता हूँ?',faq_install_a:'हाँ — VAAN Invoicer एक PWA है। अपने फोन ब्राउज़र से Add to Home Screen दबाएं। आपका टेम्पलेट और ड्राफ्ट सेव रहते हैं, और आप ऑफ़लाइन भी इनवॉइस ड्राफ्ट कर सकते हैं।',
+faq_links_q:'इनवॉइस में अपना UPI लिंक या वेबसाइट कैसे जोड़ूँ?',faq_links_a:'Settings → Custom links में जाएं और लेबल + URL जोड़ें (जैसे अपना UPI पेमेंट लिंक)। लिंक हर इनवॉइस के नीचे, वॉटरमार्क के ठीक ऊपर छपते हैं।',
+faq_proexp_q:'Pro खत्म होने पर क्या होगा?',faq_proexp_a:'खत्म होने से 3 दिन पहले आपको रिमाइंडर बैनर दिखेगा। खत्म होने पर आप फ्री प्लान पर आ जाते हैं — आपके टेम्पलेट, इनवॉइस और बचे क्रेडिट बने रहते हैं। Settings → Plan & credits से रिन्यू करें।',
+how_h:'VAAN कैसे काम करता है',how_sub:'टेम्पलेट से भुगतान तक चार कदम — और हर चरण के लिए एक प्लान।',how_s1:'अपना टेम्पलेट बनाएं',how_s1_p:'6 आसान कदम — नाम, लोगो, फोन, शहर, हस्ताक्षर। कुछ भी छोड़ सकते हैं।',how_s2:'ग्राहक को बिल दें',how_s2_p:'आइटम जोड़ें, या Voice AI से बोलकर भरें। Paid या To Be Paid, आपकी मर्ज़ी।',how_s3:'भुगतान पाएं',how_s3_p:'Cash, UPI या कार्ड — PAYMENT RECEIPT, राशि शब्दों में और आपके हस्ताक्षर के साथ।',how_s4:'ट्रैक करें',how_s4_p:'डैशबोर्ड में बिक्री, चेज़ लिस्ट और ओनर-साइड टैक्स — सब एक जगह।',donut_free:'फ्री — शुरुआत में 3 क्रेडिट',donut_starter:'Starter — ₹1 = 1 क्रेडिट, कभी खत्म नहीं होता',donut_pro:'Pro — ₹499/माह, असीमित इनवॉइस',
 foot_tag:'दुकानों, फ़्रीलांसरों और सेवा व्यवसायों के लिए इनवॉइस और कोटेशन।',
 builder_h:'अपना टेम्पलेट बनाएँ',back:'पीछे',skip:'स्किप',next:'आगे',save_finish:'सेव करें और समाप्त करें',live_preview:'लाइव प्रीव्यू',close:'बंद करें',
 login_h:'VAAN Invoicer में आपका स्वागत है',login_p:'अपना टेम्पलेट सेव करने, इनवॉइस सिंक करने और किसी भी डिवाइस पर क्रेडिट उपयोग करने के लिए साइन इन करें।',google_btn:'Google से जारी रखें',or_email:'या ईमेल से',email:'ईमेल',password:'पासवर्ड',
@@ -479,6 +523,12 @@ faq_cr_q:'Quando viene usato un credito?',faq_cr_a:'Solo quando una fattura vien
 faq_voice_q:'Come funziona Voice AI?',faq_voice_a:'I membri Pro toccano il pulsante vocale e parlano in modo naturale — anche in Hinglish: “Raju ke liye 4 shoes 1500 ka”. VAAN compila cliente, articoli e prezzo in automatico e segna Pagato. Puoi modificare tutto prima di salvare.',
 faq_tax_q:'Posso aggiungere le mie tasse?',faq_tax_a:'Sì — tasse personalizzate illimitate nelle Impostazioni. Le tasse lato cliente vengono stampate sulla fattura; quelle lato titolare restano nascoste e vengono monitorate in privato nella dashboard. I preset includono GST India e IVA Italia.',
 faq_pay_q:'Come funzionano i pagamenti?',faq_pay_a:'Pacchetti crediti e Pro si pagano in sicurezza tramite Cashfree (UPI, carte, netbanking). I crediti vengono aggiunti solo dopo la conferma del pagamento sul server.',
+faq_sig_q:'Come cambio la mia firma?',faq_sig_a:'Vai in Impostazioni → Firma: scrivila, disegnala o carica un’immagine. Viene stampata in corsivo sotto AUTORIZZATO DA su ogni fattura.',
+faq_coupon_q:'Come funzionano i coupon?',faq_coupon_a:'I codici creati dall’admin danno crediti gratuiti, uno sconto % o entrambi. Vengono verificati sul server prima del pagamento, quindi non possono essere falsificati. Un coupon può richiedere una spesa minima o valere solo per PAYG o Pro.',
+faq_install_q:'Posso installare l’app sul telefono?',faq_install_a:'Sì — VAAN Invoicer è una PWA. Dal browser del telefono tocca Aggiungi alla schermata Home. Modello e bozze restano salvati e puoi preparare fatture anche offline.',
+faq_links_q:'Come aggiungo il mio link UPI o sito web alle fatture?',faq_links_a:'Vai in Impostazioni → Link personalizzati e aggiungi etichetta e URL (ad esempio il tuo link di pagamento UPI). I link compaiono in fondo a ogni fattura, appena sopra la filigrana.',
+faq_proexp_q:'Cosa succede quando scade Pro?',faq_proexp_a:'Vedi un banner di promemoria 3 giorni prima della scadenza. Alla scadenza torni al piano gratuito — modelli, fatture e crediti restanti restano. Rinnova da Impostazioni → Piano e crediti.',
+how_h:'Come funziona VAAN',how_sub:'Quattro passi dal modello al pagamento — e un piano per ogni fase.',how_s1:'Crea il tuo modello',how_s1_p:'6 passi rapidi — nome, logo, telefono, città, firma. Salta quello che vuoi.',how_s2:'Fattura il cliente',how_s2_p:'Aggiungi voci, o dettale con Voice AI. Pagato o Da pagare, scegli tu.',how_s3:'Fatti pagare',how_s3_p:'Contanti, UPI o carta — con RICEVUTA DI PAGAMENTO, importo in lettere e la tua firma.',how_s4:'Traccia tutto',how_s4_p:'La dashboard mostra vendite, lista di solleciti e tasse lato titolare — tutto in un unico posto.',donut_free:'Gratis — 3 crediti per iniziare',donut_starter:'Starter — ₹1 = 1 credito, non scade mai',donut_pro:'Pro — ₹499/mese, fatture illimitate',
 foot_tag:'Fatture e preventivi per negozi, freelance e attività di servizi.',
 builder_h:'Crea il tuo modello',back:'Indietro',skip:'Salta',next:'Avanti',save_finish:'Salva e Fine',live_preview:'ANTEPRIMA LIVE',close:'Chiudi',
 login_h:'Benvenuto in VAAN Invoicer',login_p:'Accedi per salvare il modello, sincronizzare le fatture e usare i crediti su qualsiasi dispositivo.',google_btn:'Continua con Google',or_email:'oppure con email',email:'Email',password:'Password',

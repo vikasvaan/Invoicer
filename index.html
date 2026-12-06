@@ -94,24 +94,21 @@ header.site{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(-
 .drawer .panel a{display:block;color:#f5edd3;text-decoration:none;padding:13px 6px;border-bottom:1px solid #26336b;font-weight:600;}
 .drawer .panel a:hover{color:var(--gold);}
 
-/* ---------- Print intro ---------- */
-#printIntro{position:fixed;inset:0;z-index:200;pointer-events:none;background:radial-gradient(800px 500px at 50% 0%, #16235c, var(--navy));display:grid;place-items:start center;overflow:hidden;animation:introGone .45s ease 1.3s both;}
-@keyframes introGone{to{opacity:0;visibility:hidden;}}
-#printIntro .slot{margin-top:11vh;width:min(340px,86vw);}
-#printIntro .slotbar{height:16px;border-radius:8px;background:#05081a;border:1px solid var(--gold);position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.6);}
-#printIntro .headbar{height:7px;margin:2px 14px 0;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold),#ffe98a,var(--gold),transparent);position:relative;z-index:3;animation:headscan .8s ease-in-out 2 alternate;}
-#printIntro .paperfeed{margin:0 auto;width:88%;background:#fffdf4;color:#22242e;border-radius:0 0 6px 6px;padding:20px 18px 26px;position:relative;
-  box-shadow:0 24px 40px rgba(0,0,0,.45);animation:feed 1.05s cubic-bezier(.2,.8,.3,1) both;overflow:hidden;}
-#printIntro .paperfeed .wm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:64px;font-weight:700;color:rgba(212,175,55,.16);letter-spacing:.14em;transform:rotate(-18deg);}
-#printIntro .paperfeed .ln{height:9px;border-radius:5px;background:#e8e2cf;margin:9px 0;}
-#printIntro .paperfeed .ln.s{width:55%;} #printIntro .paperfeed .ln.m{width:78%;}
-#printIntro .paperfeed h4{font-family:'Cinzel',serif;margin:2px 0 4px;color:#0A1128;letter-spacing:.06em;position:relative;}
-#printIntro .paperfeed p{margin:0;font-size:12px;color:#6a6f80;position:relative;}
-#printIntro .fadewrap{animation:introFade .4s ease 1.2s both;width:100%;display:grid;place-items:start center;}
+/* ---------- Hero printer animation (inline in the hero — no intro overlay, the page loads directly) ---------- */
+.hero-anim{max-width:340px;margin:0 auto 6px;overflow:hidden;transition:opacity .5s ease, max-height .5s ease, margin .5s ease;max-height:260px;}
+.hero-anim.done{opacity:0;max-height:0;margin:0 auto;}
+.hero-anim .slotbar{height:14px;border-radius:8px;background:#05081a;border:1px solid var(--gold);position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.hero-anim .headbar{height:7px;margin:2px 14px 0;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gold),#ffe98a,var(--gold),transparent);position:relative;z-index:3;animation:headscan .8s ease-in-out 2 alternate;}
+.hero-anim .paperfeed{margin:0 auto;width:88%;background:#fffdf4;color:#22242e;border-radius:0 0 6px 6px;padding:16px 18px 20px;position:relative;
+  box-shadow:0 14px 30px rgba(10,17,40,.18);animation:feed 1.05s cubic-bezier(.2,.8,.3,1) both;overflow:hidden;text-align:left;}
+.hero-anim .paperfeed .wm{position:absolute;inset:0;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:56px;font-weight:700;color:rgba(212,175,55,.14);letter-spacing:.14em;transform:rotate(-18deg);}
+.hero-anim .paperfeed .ln{height:9px;border-radius:5px;background:#e8e2cf;margin:9px 0;}
+.hero-anim .paperfeed .ln.s{width:55%;} .hero-anim .paperfeed .ln.m{width:78%;}
+.hero-anim .paperfeed h4{font-family:'Cinzel',serif;margin:2px 0 4px;color:#0A1128;letter-spacing:.06em;position:relative;}
+.hero-anim .paperfeed p{margin:0;font-size:12px;color:#6a6f80;position:relative;}
 @keyframes feed{from{transform:translateY(-108%);}to{transform:translateY(0);}}
 @keyframes headscan{from{transform:translateX(-16px);opacity:.5;}to{transform:translateX(16px);opacity:1;}}
-@keyframes introFade{to{opacity:0;visibility:hidden;}}
-@media (prefers-reduced-motion: reduce){ #printIntro{display:none;} *{animation-duration:.001s !important;} }
+@media (prefers-reduced-motion: reduce){ .hero-anim{display:none;} }
 
 /* ---------- Hero ---------- */
 .hero{padding:44px 0 10px;text-align:center;}
@@ -212,6 +209,25 @@ footer.site .powered{font-size:13px;color:#8f97bb;border-top:1px solid #26336b;p
 .stamp.paid{color:#9a7b14;border-color:#D4AF37;background:rgba(212,175,55,.12);}
 .stamp.due{color:#c62f3b;border-color:#c62f3b;background:rgba(198,47,59,.07);}
 .receipt .wmark{margin-top:12px;text-align:center;font-size:10.5px;color:#9aa0b0;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;}
+.receipt .paidseal{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px;position:relative;}
+.receipt .seal{width:46px;height:46px;flex:0 0 46px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 35% 30%,#fff8e1,#f3df9a);display:grid;place-items:center;color:#8a6d0b;font-size:22px;font-weight:800;box-shadow:0 2px 8px rgba(212,175,55,.35);}
+.receipt .pill-navy{background:#0A1128;color:#f5edd3;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;font-size:12.5px;padding:8px 16px;border-radius:999px;}
+.receipt .pill-red{background:#c62f3b;color:#fff;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;font-size:12.5px;padding:8px 16px;border-radius:999px;}
+.receipt .rwords{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14.5px;color:#454a5c;text-align:center;margin-top:8px;position:relative;}
+.receipt .rsvc{margin-top:12px;background:#fff;border:1px solid #e7e0c9;border-radius:10px;padding:12px 14px;text-align:left;position:relative;}
+.receipt .rsvc h4{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.14em;color:#0A1128;margin:0 0 8px;}
+.receipt .rsvc ul{margin:0;padding:0;list-style:none;font-size:13px;color:#454a5c;}
+.receipt .rsvc li{margin:4px 0;} .receipt .rsvc li b{color:#20222c;}
+.receipt .rfootbar{margin:14px -20px -18px;background:#0A1128;color:#f5edd3;text-align:center;padding:14px 10px 12px;border-radius:0 0 10px 10px;position:relative;}
+.receipt .rfootbar .ty{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:#e9dfc0;}
+.receipt .rfootbar .nm{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.22em;font-size:14px;color:#D4AF37;margin-top:4px;}
+.receipt .rfootbar .pw{font-size:10.5px;color:#9aa0b0;margin-top:4px;font-family:'JetBrains Mono',monospace;}
+.receipt .rlinks{margin-top:10px;text-align:center;font-size:12px;position:relative;}
+.receipt .rlinks a{color:#8a6d0b;text-decoration:underline;margin:0 6px;}
+.receipt .fromblock{text-align:left;margin-top:10px;position:relative;}
+.receipt .fromblock .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#b8912a;}
+.receipt .fromblock b{font-size:15px;color:#0A1128;}
+.receipt .fromblock .det{font-size:12.5px;color:#454a5c;}
 
 /* ---------- App shell ---------- */
 #appView{display:none;}
@@ -301,23 +317,6 @@ canvas#revChart{max-height:260px;}
 </head>
 <body>
 
-<!-- ===== Bill-printing intro ===== -->
-<div id="printIntro" role="presentation">
-  <div class="fadewrap">
-    <div class="slot">
-      <div class="slotbar"></div>
-      <div class="headbar"></div>
-      <div class="paperfeed">
-        <div class="wm">VAAN</div>
-        <h4>VAAN INVOICER</h4>
-        <p>Beautiful bills, in seconds.</p>
-        <div class="ln m"></div><div class="ln"></div><div class="ln s"></div>
-        <div class="ln"></div><div class="ln m"></div><div class="ln s"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ===== Header ===== -->
 <header class="site" id="siteHeader">
   <div class="hbar">
@@ -358,6 +357,17 @@ canvas#revChart{max-height:260px;}
 <main id="landing">
   <div class="wrap" id="top">
     <section class="hero">
+      <div class="hero-anim" id="heroAnim" role="presentation" aria-hidden="true">
+        <div class="slotbar"></div>
+        <div class="headbar"></div>
+        <div class="paperfeed">
+          <div class="wm">VAAN</div>
+          <h4>VAAN INVOICER</h4>
+          <p>Beautiful bills, in seconds.</p>
+          <div class="ln m"></div><div class="ln"></div><div class="ln s"></div>
+          <div class="ln"></div><div class="ln m"></div><div class="ln s"></div>
+        </div>
+      </div>
       <span class="chip" data-i18n="hero_chip">GST-ready · Voice AI · WhatsApp sharing</span>
       <h1><span data-i18n="hero_h1a">Create Your Template</span> — <span class="gold" data-i18n="hero_free">Free</span></h1>
       <p class="lead" data-i18n="hero_lead">Build a beautiful invoice template for your business in under a minute. Add your logo, pick your taxes, sign it — then bill anyone, from anywhere.</p>
@@ -556,10 +566,14 @@ canvas#revChart{max-height:260px;}
       </div>
       <div class="field" style="margin-top:12px;">
         <label data-i18n="txn_type">Transaction type</label>
-        <select id="txnType">
+        <select id="txnType" onchange="onTxnChange()">
           <option value="Cash">Cash</option><option value="UPI">UPI</option>
           <option value="Card">Card</option><option value="Others" data-i18n="others">Others</option>
         </select>
+      </div>
+      <div class="field hidden" id="txnOtherRow" style="margin-top:10px;">
+        <label data-i18n="txn_other">Specify payment method</label>
+        <input id="txnOther" placeholder="e.g. Bank Transfer" oninput="syncPreview()" />
       </div>
       <div id="totalsBox" style="border-top:1px solid var(--line);padding-top:12px;"></div>
     </div>
@@ -649,6 +663,13 @@ canvas#revChart{max-height:260px;}
       </div>
       <div id="taxHost"></div>
       <button class="btn btn-ghost btn-sm" onclick="addTax()" data-i18n="add_tax">+ Custom tax</button>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3 class="cz" style="margin:0 0 12px;" data-i18n="custom_links">Custom links</h3>
+      <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px;" data-i18n="links_hint">Shown at the bottom of every invoice, just above the watermark.</p>
+      <div id="linksHost"></div>
+      <button class="btn btn-ghost btn-sm" onclick="addLink()" data-i18n="add_link">+ Add link</button>
     </div>
 
     <div class="card" style="margin-top:16px;">
@@ -791,7 +812,7 @@ tax_engine:'Tax engine',tax_p:'Client-side taxes print on the invoice. Owner-sid
 signature:'Signature',sig_type:'Type',sig_draw:'Draw',sig_upload:'Upload',clear:'Clear',use_signature:'Use this signature',upload_sig:'Upload signature image',
 plan_credits:'Plan & credits',buy_amount:'Buy credits — ₹1 = 1 credit, never expires',pay_cashfree:'Pay with Cashfree',coupon:'Have a coupon?',apply:'Apply',coupon_hint:'Coupons are validated securely on the server.',language:'Language',
 tab_create:'Create',tab_dash:'Dashboard',tab_settings:'Settings',
-item:'Item',qty:'Qty',price:'Price',subtotal:'Subtotal',total:'Total',bill_to:'Bill To',thank_you:'Thank you for your business',for_sign:'Authorised Signatory',due:'Due',
+item:'Item',qty:'Qty',price:'Price',subtotal:'Subtotal',total:'Total',bill_to:'Bill To',thank_you:'Thank you for your business',for_sign:'AUTHORIZED BY',due:'Due',txn_other:'Specify payment method',custom_links:'Custom links',links_hint:'Shown at the bottom of every invoice, just above the watermark.',link_label:'Label',add_link:'+ Add link',amount_words:'Amount in Words',paid_successful:'PAID SUCCESSFUL',total_paid:'TOTAL AMOUNT PAID',total_due:'TOTAL AMOUNT DUE',from_lbl:'From',service_details:'SERVICE DETAILS',service_for:'Service for',status_lbl:'Status',paid_on:'Paid on',desc:'Description',amount:'Amount (₹)',pay_mode:'Payment Mode',payment_receipt:'PAYMENT RECEIPT',tax_overview:'Tax Overview — Owner-side',tax_overview_empty:'No owner-side tax recorded in the last 30 days.',
 credits_left:'credits left',days_left:'days left',unlimited:'Unlimited invoices',voice_used:'voice used this month',
 sales30:'Sales — last 30 days',collected:'Collected',pending:'Pending',chase:'Chase list — who still has to pay',nudge:'Nudge',mark_paid:'Mark as Paid',revenue:'Monthly revenue',owner_tax:'Owner-side taxes (private)',recent:'Your invoices',
 ai_nap:'AI is taking a quick nap. Please type manually.',no_credits:'No credits left. Buy credits or go Pro to keep exporting.',credit_used:'Invoice exported — 1 credit used.',export_free:'Re-export is free — no credit used.',saved:'Saved.',welcome:'Welcome to VAAN Invoicer! You have 3 free credits.'},
@@ -820,7 +841,7 @@ tax_engine:'टैक्स इंजन',tax_p:'क्लाइंट-साइ
 signature:'हस्ताक्षर',sig_type:'टाइप',sig_draw:'बनाएँ',sig_upload:'अपलोड',clear:'साफ़ करें',use_signature:'यह हस्ताक्षर उपयोग करें',upload_sig:'हस्ताक्षर छवि अपलोड करें',
 plan_credits:'प्लान और क्रेडिट',buy_amount:'क्रेडिट खरीदें — ₹1 = 1 क्रेडिट, कभी एक्सपायर नहीं',pay_cashfree:'Cashfree से भुगतान करें',coupon:'कूपन है?',apply:'लागू करें',coupon_hint:'कूपन सर्वर पर सुरक्षित रूप से सत्यापित होते हैं।',language:'भाषा',
 tab_create:'बनाएँ',tab_dash:'डैशबोर्ड',tab_settings:'सेटिंग्स',
-item:'आइटम',qty:'मात्रा',price:'कीमत',subtotal:'उप-योग',total:'कुल',bill_to:'बिल प्राप्तकर्ता',thank_you:'आपके व्यवसाय के लिए धन्यवाद',for_sign:'अधिकृत हस्ताक्षरकर्ता',due:'देय',
+item:'आइटम',qty:'मात्रा',price:'कीमत',subtotal:'उप-योग',total:'कुल',bill_to:'बिल प्राप्तकर्ता',thank_you:'आपके व्यवसाय के लिए धन्यवाद',for_sign:'द्वारा अधिकृत',due:'देय',txn_other:'भुगतान विधि बताएं',custom_links:'कस्टम लिंक',links_hint:'हर इनवॉइस के नीचे, वॉटरमार्क के ठीक ऊपर दिखता है।',link_label:'नाम',add_link:'+ लिंक जोड़ें',amount_words:'राशि शब्दों में',paid_successful:'भुगतान सफल',total_paid:'कुल भुगतान राशि',total_due:'कुल देय राशि',from_lbl:'प्रेषक',service_details:'सेवा विवरण',service_for:'सेवा',status_lbl:'स्थिति',paid_on:'भुगतान तिथि',desc:'विवरण',amount:'राशि (₹)',pay_mode:'भुगतान विधि',payment_receipt:'भुगतान रसीद',tax_overview:'कर अवलोकन — ओनर-साइड',tax_overview_empty:'पिछले 30 दिनों में कोई ओनर-साइड टैक्स नहीं।',
 credits_left:'क्रेडिट बचे',days_left:'दिन बचे',unlimited:'अनलिमिटेड इनवॉइस',voice_used:'इस महीने वॉइस उपयोग',
 sales30:'बिक्री — पिछले 30 दिन',collected:'प्राप्त',pending:'बकाया',chase:'चेज़ लिस्ट — किसका भुगतान बाकी है',nudge:'रिमाइंडर',mark_paid:'Paid मार्क करें',revenue:'मासिक राजस्व',owner_tax:'ओनर-साइड टैक्स (निजी)',recent:'आपके इनवॉइस',
 ai_nap:'AI एक छोटी झपकी ले रहा है। कृपया मैन्युअल रूप से टाइप करें।',no_credits:'क्रेडिट समाप्त। एक्सपोर्ट जारी रखने के लिए क्रेडिट खरीदें या Pro लें।',credit_used:'इनवॉइस एक्सपोर्ट हुआ — 1 क्रेडिट उपयोग।',export_free:'दोबारा एक्सपोर्ट मुफ़्त है — कोई क्रेडिट नहीं।',saved:'सेव हो गया।',welcome:'VAAN Invoicer में स्वागत है! आपके पास 3 मुफ़्त क्रेडिट हैं।'},
@@ -849,7 +870,7 @@ tax_engine:'Motore tasse',tax_p:'Le tasse lato cliente vengono stampate sulla fa
 signature:'Firma',sig_type:'Scrivi',sig_draw:'Disegna',sig_upload:'Carica',clear:'Cancella',use_signature:'Usa questa firma',upload_sig:'Carica immagine firma',
 plan_credits:'Piano e crediti',buy_amount:'Compra crediti — ₹1 = 1 credito, senza scadenza',pay_cashfree:'Paga con Cashfree',coupon:'Hai un coupon?',apply:'Applica',coupon_hint:'I coupon vengono convalidati in modo sicuro sul server.',language:'Lingua',
 tab_create:'Crea',tab_dash:'Dashboard',tab_settings:'Impostazioni',
-item:'Articolo',qty:'Qtà',price:'Prezzo',subtotal:'Subtotale',total:'Totale',bill_to:'Fatturare a',thank_you:'Grazie per la fiducia',for_sign:'Firma autorizzata',due:'Scadenza',
+item:'Articolo',qty:'Qtà',price:'Prezzo',subtotal:'Subtotale',total:'Totale',bill_to:'Fatturare a',thank_you:'Grazie per la fiducia',for_sign:'AUTORIZZATO DA',due:'Scadenza',txn_other:'Specifica metodo di pagamento',custom_links:'Link personalizzati',links_hint:'Mostrato in fondo a ogni fattura, appena sopra la filigrana.',link_label:'Etichetta',add_link:'+ Aggiungi link',amount_words:'Importo in lettere',paid_successful:'PAGATO',total_paid:'TOTALE PAGATO',total_due:'TOTALE DOVUTO',from_lbl:'Da',service_details:'DETTAGLI SERVIZIO',service_for:'Servizio per',status_lbl:'Stato',paid_on:'Pagato il',desc:'Descrizione',amount:'Importo (₹)',pay_mode:'Modalità di pagamento',payment_receipt:'RICEVUTA DI PAGAMENTO',tax_overview:'Panoramica tasse — lato titolare',tax_overview_empty:'Nessuna tassa lato titolare negli ultimi 30 giorni.',
 credits_left:'crediti rimasti',days_left:'giorni rimasti',unlimited:'Fatture illimitate',voice_used:'vocali usati questo mese',
 sales30:'Vendite — ultimi 30 giorni',collected:'Incassato',pending:'In sospeso',chase:'Lista solleciti — chi deve ancora pagare',nudge:'Sollecita',mark_paid:'Segna pagato',revenue:'Ricavi mensili',owner_tax:'Tasse lato titolare (private)',recent:'Le tue fatture',
 ai_nap:'L’AI sta facendo un pisolino. Scrivi manualmente, per favore.',no_credits:'Crediti esauriti. Compra crediti o passa a Pro per continuare a esportare.',credit_used:'Fattura esportata — 1 credito usato.',export_free:'La nuova esportazione è gratuita — nessun credito usato.',saved:'Salvato.',welcome:'Benvenuto in VAAN Invoicer! Hai 3 crediti gratuiti.'}
@@ -886,7 +907,7 @@ const COUNTRIES = [
 /* ---------------- State ---------------- */
 const state = {
   lang:'en', user:null, plan:'free', credits:3, planSince:null, proExpires:null, voiceUsed:0,
-  profile:{ business:'', logo:null, dial:'+91', phone:'', city:'', state:'', country:'India', signer:'' },
+  profile:{ business:'', logo:null, dial:'+91', phone:'', city:'', state:'', country:'India', signer:'', links:[] },
   taxesOn:true,
   taxes:[ {name:'GST', rate:18, side:'client'} ],
   signature:{ mode:'type', text:'', img:null },
@@ -945,8 +966,32 @@ function computeTotals(items){
   const ownerTaxes  = state.taxesOn ? state.taxes.filter(x=>x.side==='owner') : [];
   const taxLines = clientTaxes.map(x=>({name:x.name, rate:x.rate, amt: sub * x.rate/100}));
   const taxTotal = taxLines.reduce((s,x)=>s+x.amt,0);
-  const ownerAmt = ownerTaxes.reduce((s,x)=> s + sub*x.rate/100, 0);
-  return { sub, taxLines, taxTotal, ownerAmt, total: sub + taxTotal };
+  const ownerLines = ownerTaxes.map(x=>({name:x.name, rate:x.rate, amt: sub * x.rate/100}));
+  const ownerAmt = ownerLines.reduce((s,x)=>s+x.amt,0);
+  return { sub, taxLines, taxTotal, ownerLines, ownerAmt, total: sub + taxTotal };
+}
+/* Amount in words — Indian system (thousand / lakh / crore). */
+const ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+const TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function wordsUnder1000(n){
+  let s = '';
+  if(n>=100){ s += ONES[Math.floor(n/100)] + ' Hundred'; n%=100; if(n) s+=' '; }
+  if(n>=20){ s += TENS[Math.floor(n/10)]; if(n%10) s += ' ' + ONES[n%10]; }
+  else if(n>0){ s += ONES[n]; }
+  return s;
+}
+function wordsINR(n){
+  if(n>=10000000){ const c=Math.floor(n/10000000); return wordsINR(c)+' Crore'+(n%10000000?' '+wordsINR(n%10000000):''); }
+  if(n>=100000){ const l=Math.floor(n/100000); return wordsINR(l)+' Lakh'+(n%100000?' '+wordsINR(n%100000):''); }
+  if(n>=1000){ const th=Math.floor(n/1000); return wordsINR(th)+' Thousand'+(n%1000?' '+wordsINR(n%1000):''); }
+  return wordsUnder1000(n);
+}
+function amountInWords(total){
+  const neg = total<0; const abs = Math.abs(Number(total)||0);
+  const rupees = Math.floor(abs); const paise = Math.round((abs-rupees)*100);
+  let out = 'Rupees ' + (rupees===0 ? 'Zero' : wordsINR(rupees));
+  if(paise>0) out += ' and ' + wordsUnder1000(paise) + ' Paise';
+  return (neg?'Minus ':'') + out + ' Only';
 }
 function signatureHTML(){
   const s = state.signature;
@@ -959,41 +1004,53 @@ function receiptHTML(o){
   const p = state.profile;
   const tot = computeTotals(o.items);
   const rows = o.items.filter(i=>i.name||i.price).map((i,ix)=>`
-    <tr><td>${ix+1}. ${esc(i.name)||'—'}</td><td class="num">${Number(i.qty)||0}</td><td class="num">${inr(i.price)}</td><td class="num">${inr((Number(i.qty)||0)*(Number(i.price)||0))}</td></tr>`).join('')
-    || `<tr><td colspan="4" style="color:#9aa0b0;">—</td></tr>`;
+    <tr><td>${ix+1}. ${esc(i.name)||'—'}</td><td class="num">${Number(i.qty)||0}</td><td class="num">${inr((Number(i.qty)||0)*(Number(i.price)||0))}</td></tr>`).join('')
+    || `<tr><td colspan="3" style="color:#9aa0b0;">—</td></tr>`;
   const taxRows = tot.taxLines.map(x=>`<div class="rsub"><span>${esc(x.name)} ${x.rate}%</span><span>${inr(x.amt)}</span></div>`).join('');
-  const stamp = o.payStatus==='paid'
-    ? `<span class="stamp paid">${t('paid')}</span>`
-    : `<span class="stamp due">${t('to_be_paid')}${o.due? ' · ' + esc(o.due):''}</span>`;
   const wm = state.plan!=='pro' ? `<div class="wmark">Made with VAAN Invoicer · invoice.vaanconsultancy.in</div>` : '';
   const addr = [p.city, p.state, p.country].filter(Boolean).join(', ');
+  const title = o.docType==='quotation' ? t('quotation') : (o.payStatus==='paid' ? t('payment_receipt') : t('invoice'));
+  const svcName = (o.items.find(i=>i.name)||{}).name || '';
+  const links = (p.links||[]).filter(l=>l && l.url);
   return `<div class="receipt">
     <div class="rwm"><span>VAAN</span></div>
     <div class="rhead">
       ${p.logo?`<img class="rlogo" src="${p.logo}" alt="" />`:''}
       <div class="rbiz">${esc(p.business)||'Your Business'}</div>
       <div class="rmeta">${esc(addr)}${p.phone? ' · ' + esc(p.dial+' '+p.phone):''}</div>
-      <div class="doctype">${o.docType==='quotation'? t('quotation') : t('invoice')}${o.number? ' · ' + esc(o.number):''}</div>
+      ${o.payStatus==='paid'
+        ? `<div class="paidseal"><span class="seal">✓</span><span class="pill-navy">${t('paid_successful')}</span></div>`
+        : `<div class="paidseal"><span class="pill-red">${t('to_be_paid')}</span></div>`}
+      <div class="doctype" style="margin-top:8px;">${title}${o.number? ' · ' + esc(o.number):''}</div>
+      <div class="rmeta">${t('date')}: ${esc(o.date)||'—'}${o.txn? ' • ' + t('pay_mode') + ': ' + esc(o.txn):''}</div>
     </div>
-    <div style="display:flex;justify-content:space-between;gap:10px;position:relative;">
-      <div><div class="mono" style="font-size:10px;letter-spacing:.12em;color:#5d6274;">${t('bill_to').toUpperCase()}</div>
-      <b>${esc(o.customer)||'—'}</b>${o.mobile?`<div style="color:#5d6274;">${esc(o.mobile)}</div>`:''}</div>
-      <div style="text-align:right;"><div class="mono" style="font-size:10px;letter-spacing:.12em;color:#5d6274;">${t('date').toUpperCase()}</div><b>${esc(o.date)||''}</b>
-      <div style="margin-top:6px;">${stamp}</div></div>
-    </div>
+    <div class="fromblock"><div class="lbl">${t('from_lbl').toUpperCase()}:</div>
+      <b>${esc(p.business)||'Your Business'}</b>
+      <div class="det">${esc(addr)}${p.phone? '<br/>Phone: ' + esc(p.dial+' '+p.phone) + ' • WhatsApp: ' + esc(p.dial+' '+p.phone):''}</div></div>
+    <div class="fromblock"><div class="lbl">${t('bill_to').toUpperCase()}:</div>
+      <b>${esc(o.customer)||'—'}</b>${o.mobile?`<div class="det">${esc(o.mobile)}</div>`:''}</div>
     <table style="margin-top:10px;position:relative;"><thead><tr>
-      <th>${t('item')}</th><th class="num">${t('qty')}</th><th class="num">${t('price')}</th><th class="num">${t('total')}</th>
+      <th>${t('desc')}</th><th class="num">${t('qty')}</th><th class="num">${t('amount')}</th>
     </tr></thead><tbody>${rows}</tbody></table>
     <div style="position:relative;">
       <div class="rsub"><span>${t('subtotal')}</span><span>${inr(tot.sub)}</span></div>
       ${taxRows}
-      <div class="rtotal"><span>${t('total')}</span><span>${inr(tot.total)}</span></div>
+      <div class="rtotal"><span>${o.payStatus==='paid'?t('total_paid'):t('total_due')}</span><span>${inr(tot.total)}</span></div>
+      <div class="rwords">${t('amount_words')}: ${esc(amountInWords(tot.total))}</div>
     </div>
+    <div class="rsvc"><h4>${t('service_details')}</h4><ul>
+      <li>• ${t('service_for')} <b>${esc(o.customer)||'—'}</b>${svcName? ' — ' + esc(svcName):''}</li>
+      <li>${t('txn_type')}: <b>${esc(o.txn||'—')}</b></li>
+      <li>${t('status_lbl')}: <b>${o.payStatus==='paid'? t('paid_successful') : t('to_be_paid')}</b>${o.payStatus==='paid'?' ✅':''}</li>
+      <li>${o.payStatus==='paid'? t('paid_on') : t('due')}: <b>${esc(o.payStatus==='paid'? (o.date||'—') : (o.due||o.date||'—'))}</b></li>
+    </ul></div>
     <div class="rfoot">
-      <div style="font-size:11.5px;color:#5d6274;max-width:55%;">${t('thank_you')}<br/>${esc(o.txn||'')}</div>
-      <div class="rsig">${signatureHTML()}<small>${t('for_sign')}</small><div style="font-size:11px;">${esc(p.signer||'')}</div></div>
+      ${o.txn?`<div style="font-size:11.5px;color:#5d6274;max-width:55%;">${esc(o.txn)}</div>`:'<div></div>'}
+      <div class="rsig">${signatureHTML()}<small>${t('for_sign')}</small><div style="font-size:11px;">${esc(p.signer||'')}</div><div style="font-size:11px;color:#5d6274;">${esc(p.business||'')}</div></div>
     </div>
+    ${links.length?`<div class="rlinks">${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a>`).join('')}</div>`:''}
     ${wm}
+    <div class="rfootbar"><div class="ty">— ${t('thank_you')} —</div><div class="nm">VAAN CONSULTANCY</div><div class="pw">Powered by VAAN — vaanconsultancy.in</div></div>
   </div>`;
 }
 
@@ -1170,6 +1227,10 @@ function setPayStatus(s){
   $('dueRow').classList.toggle('hidden', s!=='due');
   syncPreview();
 }
+function onTxnChange(){
+  $('txnOtherRow').classList.toggle('hidden', $('txnType').value!=='Others');
+  syncPreview();
+}
 function readItems(){
   return [...document.querySelectorAll('#itemsHost .item-row')].map(r=>({
     name: r.querySelector('.i-name').value.trim(),
@@ -1187,10 +1248,13 @@ function addItem(name, qty, price){
 }
 function currentInvoice(){
   const items = readItems();
+  const txnSel = $('txnType').value;
+  const txnOther = ($('txnOther') && $('txnOther').value || '').trim();
+  const txn = txnSel==='Others' ? (txnOther ? 'Others: ' + txnOther : 'Others') : txnSel;
   return { docType: state.docType, number: state.currentNumber || null,
     customer: $('custName').value.trim(), mobile: $('custMobile').value.trim(),
     date: $('invDate').value, items, payStatus: state.payStatus,
-    due: state.payStatus==='due' ? ($('dueDate').value||null) : null, txn: $('txnType').value };
+    due: state.payStatus==='due' ? ($('dueDate').value||null) : null, txn };
 }
 function syncPreview(){
   const host = $('appPreview'); if(!host || !$('appView').classList.contains('open')) return;
@@ -1203,7 +1267,7 @@ function syncPreview(){
 function newInvoice(scroll){
   state.currentId = null; state.currentNumber = null;
   $('custName').value=''; $('custMobile').value=''; $('invDate').value = new Date().toISOString().slice(0,10);
-  $('dueDate').value=''; $('itemsHost').innerHTML=''; addItem('',1,'');
+  $('dueDate').value=''; if($('txnOther')){ $('txnOther').value=''; $('txnOtherRow').classList.add('hidden'); } $('itemsHost').innerHTML=''; addItem('',1,'');
   setPayStatus('paid'); setDocType('invoice'); syncPreview();
   if(scroll!==false) switchTab('create');
 }
@@ -1224,7 +1288,10 @@ function recordExport(){
     state.invSeq++;
     state.currentNumber = 'INV-' + String(state.invSeq).padStart(4,'0');
     rec = { id:'u'+Date.now(), number: state.currentNumber, customer: inv.customer||'Customer', mobile: inv.mobile,
-      total: tot.total, status: inv.payStatus, txn: inv.txn, date: inv.date, due: inv.due, exported:false };
+      total: tot.total, status: inv.payStatus, txn: inv.txn, date: inv.date, due: inv.due, exported:false,
+      docType: inv.docType, amount_words: amountInWords(tot.total),
+      // Frozen tax snapshot: later settings changes never alter this invoice.
+      tax_snapshot: { taxesOn: state.taxesOn, taxes: JSON.parse(JSON.stringify(state.taxes)), taxLines: tot.taxLines, ownerLines: tot.ownerLines, ownerAmt: tot.ownerAmt, sub: tot.sub, total: tot.total, computedAt: new Date().toISOString() } };
     state.invoices.unshift(rec); state.currentId = rec.id;
   }
   rec.total = tot.total; rec.status = inv.payStatus; rec.due = inv.due; rec.mobile = inv.mobile; rec.customer = inv.customer||rec.customer;
@@ -1319,14 +1386,18 @@ async function parseVoiceText(txt){
   let parsed = null;
   try{ const r = await fnFetch(CONFIG.FN.groqParse, { transcript: txt }); if(r && (r.customer || (r.items && r.items.length))) parsed = r; }catch(e){/* fall back locally */}
   if(!parsed) parsed = localParseHinglish(txt);
-  if(!parsed.items.length){ $('voiceStatus').textContent = t('ai_nap'); return; }
+  if(!parsed.items.length){ $('voiceStatus').textContent = t('ai_nap'); logVoiceAttempt(); return; }
   if(parsed.customer) $('custName').value = parsed.customer;
   $('itemsHost').innerHTML = '';
   parsed.items.forEach(i=> addItem(i.name, i.qty, i.price));
   setPayStatus(parsed.status==='due' ? 'due' : 'paid'); // voice bills default to Paid
-  state.voiceUsed++; refreshAppChrome();
+  state.voiceUsed++; refreshAppChrome(); logVoiceAttempt();
   $('voiceStatus').textContent = 'Filled from your voice — check the details, edit anything, then export.';
   syncPreview();
+}
+/* Log every voice attempt for the admin Voice tab (best-effort; never blocks the fill). */
+async function logVoiceAttempt(){
+  try{ if(!sb || !state.user) return; await sb.from('voice_usage').insert({ user_id: state.user.id, invoice_id: null }); }catch(e){}
 }
 </script>
 
@@ -1343,7 +1414,11 @@ function renderDashboard(){
   const paidSum = in30.filter(i=>i.status==='paid').reduce((s,i)=>s+i.total,0);
   const dueSum  = in30.filter(i=>i.status==='due').reduce((s,i)=>s+i.total,0);
   const tot = paidSum+dueSum || 1;
-  const ownerTaxTotal = in30.reduce((s,i)=> s + i.total*0.02, 0); // owner-side tax tracked per invoice
+  // Owner-side taxes, per tax name, from each invoice's frozen tax_snapshot.
+  const ownerByTax = {};
+  in30.forEach(i=>{ const snap = i.tax_snapshot; if(!snap || !snap.ownerLines) return;
+    snap.ownerLines.forEach(l=>{ ownerByTax[l.name] = (ownerByTax[l.name]||0) + (Number(l.amt)||0); }); });
+  const ownerTaxTotal = Object.values(ownerByTax).reduce((s,v)=>s+v,0);
   const chase = invs.filter(i=>i.status==='due');
   $('dashContent').innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;"><h3 class="cz" style="margin:0;">${t('sales30')}</h3></div>
@@ -1362,8 +1437,9 @@ function renderDashboard(){
       ${i.mobile?`<button class="btn btn-wa btn-sm" onclick="nudge('${i.id}')">${t('nudge')}</button>`:'<span class="chip grey">No mobile</span>'}
       <button class="btn btn-navy btn-sm" onclick="markPaid('${i.id}')">${t('mark_paid')}</button></div>`).join('')
       : '<p style="color:var(--muted);">All clear — nobody owes you money right now.</p>'}
-    <div class="stat" style="margin-top:6px;"><div class="l">${t('owner_tax')}</div><div class="v">${inr(ownerTaxTotal)}</div>
-      <div style="font-size:12px;color:var(--muted);">Hidden from customers — visible only to you.</div></div>
+    <div class="card" style="margin-top:16px;"><h4 class="cz" style="margin:0 0 10px;">${t('tax_overview')}</h4>
+    ${Object.keys(ownerByTax).length ? Object.entries(ownerByTax).map(([n,v])=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0;"><span>${esc(n)}</span><b>${inr(v)}</b></div>`).join('') + `<div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:8px;"><span>${t('total')}</span><span>${inr(ownerTaxTotal)}</span></div>` : `<p style="color:var(--muted);font-size:13.5px;margin:0;">${t('tax_overview_empty')}</p>`}
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;">Hidden from customers — visible only to you.</div></div>
     <h4 class="cz" style="margin:20px 0 10px;">${t('recent')}</h4>
     ${invs.map(i=>`<div class="chase"><div><b>${esc(i.customer)}</b><div style="font-size:12px;color:var(--muted);">${esc(i.number)} · ${esc(i.date)} · ${esc(i.txn)}</div></div>
       <span class="amt">${inr(i.total)}</span><span class="chip ${i.status==='paid'?'green':'red'}">${i.status==='paid'?t('paid'):t('to_be_paid')}</span></div>`).join('')}`;
@@ -1400,6 +1476,7 @@ function fillSettingsFromProfile(){
   $('sigPreview').textContent = state.signature.text || p.signer || '';
   if(state.signature.img) $('sigUpImg').src = state.signature.img;
   $('taxOn').checked = state.taxesOn;
+  renderLinks();
 }
 function profileField(k, v){ state.profile[k]=v; if(k==='signer' && state.signature.mode==='type'){ state.signature.text=v; $('sigPreview').textContent=v; } refreshAppChrome(); syncPreview(); }
 function toggleTaxEngine(on){ state.taxesOn = on; syncPreview(); }
@@ -1417,6 +1494,16 @@ function renderTaxes(){
     </div>`).join('') || '<p style="color:var(--muted);font-size:13.5px;">No taxes yet.</p>';
 }
 function addTax(){ state.taxes.push({name:'Tax', rate:0, side:'client'}); renderTaxes(); }
+function renderLinks(){
+  const host = $('linksHost'); if(!host) return;
+  host.innerHTML = (state.profile.links||[]).map((l,i)=>`
+    <div class="rowflex" style="margin-bottom:8px;">
+      <input value="${esc(l.label||'')}" placeholder="${t('link_label')}" onchange="state.profile.links[${i}].label=this.value;syncPreview()" />
+      <input value="${esc(l.url||'')}" placeholder="https://…" onchange="state.profile.links[${i}].url=this.value;syncPreview()" />
+      <button class="del" style="background:rgba(198,47,59,.1);border:1px solid rgba(198,47,59,.35);color:var(--red);border-radius:9px;" onclick="state.profile.links.splice(${i},1);renderLinks();syncPreview()" aria-label="Remove link">×</button>
+    </div>`).join('') || '<p style="color:var(--muted);font-size:13.5px;">No custom links yet.</p>';
+}
+function addLink(){ state.profile.links = state.profile.links||[]; state.profile.links.push({label:'', url:''}); renderLinks(); }
 function addPreset(){
   const v = $('taxPreset').value; if(!v) return;
   const [name, rate, side] = v.split('|');
@@ -1548,9 +1635,11 @@ $('invDate').value = new Date().toISOString().slice(0,10);
 addItem('',1,'');
 // Pick up an existing Supabase session (e.g. returning from Google OAuth).
 if(sb){ sb.auth.getSession().then(({data})=>{ if(data && data.session){ state.user=data.session.user; enterApp(); } }).catch(()=>{}); }
-// Intro animation: dismiss after it plays, or on tap.
-setTimeout(()=>{ const el=$('printIntro'); if(el) el.remove(); }, 1600);
-$('printIntro').addEventListener('click', ()=> $('printIntro').remove());
+// Hero printer animation: plays once per session, then fades out (inline in the hero — no intro overlay, page loads directly).
+(function(){ const el=$('heroAnim'); if(!el) return;
+  try{ if(sessionStorage.getItem('vaanHeroPlayed')){ el.remove(); return; } }catch(e){}
+  setTimeout(()=>{ el.classList.add('done'); try{ sessionStorage.setItem('vaanHeroPlayed','1'); }catch(e){} setTimeout(()=>el.remove(), 550); }, 2600);
+})();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
 </body>
