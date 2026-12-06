@@ -451,7 +451,7 @@ async function loadAll(){
     return data || [];
   };
   cache.profiles = await q('profiles');
-  cache.ledger = await q('credits_ledger');
+  cache.ledger = await q('credit_ledger');
   cache.invoices = await q('invoices');
   cache.payments = await q('payments');
   cache.coupons = await q('coupons');

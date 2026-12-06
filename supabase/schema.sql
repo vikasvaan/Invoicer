@@ -1,6 +1,12 @@
 -- VAAN Invoice — Supabase schema (run in the Supabase SQL editor)
 -- Tables, RLS policies, and the finalize_invoice() function.
 -- Financial year = April–March (India). Numbers: INV/<FY>/<SEQ>.
+-- LIVE DB NOTE (2026-12-07, from dashboard Table Editor): the live project
+-- already has coupon_redemptions, coupons, credit_ledger, invoices, payments,
+-- profiles, voice_usage — plus products and templates (columns unknown, not
+-- in this file). invoice_counters and finalize_invoice() below are NOT in the
+-- live DB yet; run this file only for the missing pieces and the admin
+-- policies, not to re-create tables that already exist.
 
 -- ============ profiles ============
 create table if not exists public.profiles (
@@ -25,8 +31,8 @@ drop policy if exists "own profile" on public.profiles;
 create policy "own profile" on public.profiles
   for all using (id = auth.uid()) with check (id = auth.uid());
 
--- ============ credits_ledger (append-only; balance = SUM(amount)) ============
-create table if not exists public.credits_ledger (
+-- ============ credit_ledger (append-only; balance = SUM(amount)) ============
+create table if not exists public.credit_ledger (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   amount int not null,
@@ -35,9 +41,9 @@ create table if not exists public.credits_ledger (
   payment_id text,
   created_at timestamptz default now()
 );
-alter table public.credits_ledger enable row level security;
-drop policy if exists "own ledger" on public.credits_ledger;
-create policy "own ledger" on public.credits_ledger
+alter table public.credit_ledger enable row level security;
+drop policy if exists "own ledger" on public.credit_ledger;
+create policy "own ledger" on public.credit_ledger
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- ============ invoices ============
@@ -153,11 +159,11 @@ begin
   -- Credit deduction (non-Pro only): balance comes from the ledger.
   if coalesce(v_plan, 'free') <> 'pro' then
     select coalesce(sum(amount), 0) into v_balance
-    from public.credits_ledger where user_id = v_user;
+    from public.credit_ledger where user_id = v_user;
     if v_balance < 1 then
       raise exception 'no credits left';
     end if;
-    insert into public.credits_ledger (user_id, amount, kind, invoice_id)
+    insert into public.credit_ledger (user_id, amount, kind, invoice_id)
     values (v_user, -1, 'invoice', p_invoice_id);
   end if;
 
@@ -179,10 +185,10 @@ security definer
 as $$
 begin
   if not exists (
-    select 1 from public.credits_ledger
+    select 1 from public.credit_ledger
     where user_id = p_user and kind = 'signup_grant'
   ) then
-    insert into public.credits_ledger (user_id, amount, kind)
+    insert into public.credit_ledger (user_id, amount, kind)
     values (p_user, 3, 'signup_grant');
   end if;
 end;
@@ -262,8 +268,8 @@ $$;
 drop policy if exists "admins read all profiles" on public.profiles;
 create policy "admins read all profiles" on public.profiles
   for select using (public.is_admin());
-drop policy if exists "admins read all ledger" on public.credits_ledger;
-create policy "admins read all ledger" on public.credits_ledger
+drop policy if exists "admins read all ledger" on public.credit_ledger;
+create policy "admins read all ledger" on public.credit_ledger
   for select using (public.is_admin());
 drop policy if exists "admins read all invoices" on public.invoices;
 create policy "admins read all invoices" on public.invoices
