@@ -781,7 +781,8 @@ const CONFIG = {
     createOrder:    'https://mcflkefxdqqvtkwhjqsj.supabase.co/functions/v1/cashfree-order',
     groqParse:      'https://mcflkefxdqqvtkwhjqsj.supabase.co/functions/v1/groq-parse',
     aiAssistant:    'https://mcflkefxdqqvtkwhjqsj.supabase.co/functions/v1/vaan-ai-assistant',
-    validateCoupon: 'https://mcflkefxdqqvtkwhjqsj.supabase.co/functions/v1/validate-coupon'
+    validateCoupon: 'https://mcflkefxdqqvtkwhjqsj.supabase.co/functions/v1/validate-coupon',
+    applyCoupon:    'https://mcflkefxdqqvtkwhjqsj.supabase.co/functions/v1/apply-coupon'
   },
   CONTACT: { email:'invoicer@admin.in', phoneDisplay:'96711 63712', phoneIntl:'919671163712',
              site:'https://vaanconsultancy.in', instagram:'https://www.instagram.com/vaan_consultancy' },
@@ -921,6 +922,7 @@ const state = {
   invoices:[],
   coupons:[],
   couponUses:{},
+  appliedCoupon:null,
   bannerDismissed:false
 };
 function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
@@ -1609,6 +1611,10 @@ function onSigFile(input){
 }
 function renderPlanBox(){
   const host = $('planBox'); if(!host) return;
+  const cp = state.appliedCoupon;
+  const proBtn = (cp && cp.percent>0)
+    ? (proPrice()===0 ? 'Get Pro free — coupon ' + cp.code : 'Upgrade to Pro — ₹' + proPrice() + '/mo (coupon ' + cp.code + ' −' + cp.percent + '%)')
+    : t('upgrade_pro');
   let h = '';
   if(state.plan==='pro'){
     const left = state.proExpires ? Math.max(0, Math.ceil((new Date(state.proExpires)-new Date())/86400000)) : 30;
@@ -1620,16 +1626,100 @@ function renderPlanBox(){
     h = `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="chip ${state.plan==='starter'?'green':'grey'}">${state.plan==='starter'?'Starter':'Free'}</span>
       <b style="font-size:20px;">${state.credits}</b><span style="color:var(--muted);">${t('credits_left')}</span></div>
       <p style="color:var(--muted);font-size:13.5px;margin:8px 0 0;">${state.plan==='free' ? 'Free invoices carry the VAAN watermark. Starter removes nothing but adds credits that never expire; Pro removes the watermark and unlocks everything.' : 'Credits never expire. The watermark stays on Starter — go Pro to remove it.'}</p>
-      <button class="btn btn-gold" style="margin-top:12px;" onclick="startCheckout('pro')">${t('upgrade_pro')}</button>
+      <button class="btn btn-gold" style="margin-top:12px;" onclick="startCheckout('pro')">${proBtn}</button>
       <button class="btn btn-ghost" style="margin-top:12px;" onclick="startCheckout('voice')">${'Voice top-up — ₹99 = 50'}</button>`;
   }
   host.innerHTML = h;
 }
 
+/* ---------------- Pro checkout with coupon ---------------- */
+function proPrice(){
+  const c = state.appliedCoupon;
+  if(!c || !(c.percent>0)) return CONFIG.PRO_PRICE;
+  return Math.max(0, Math.round(CONFIG.PRO_PRICE * (100 - c.percent) / 100));
+}
+function showProCheckout(){
+  const price = proPrice();
+  const c = state.appliedCoupon;
+  $('payTitle').textContent = 'Go Pro — ₹499/month';
+  let h = '';
+  if(c && c.percent>0){
+    h += `<p style="margin:0 0 10px;">Coupon <b>${esc(c.code)}</b> — ${c.percent}% off. ${price===0 ? 'Pro is free with this coupon, no payment needed.' : 'You pay <b>₹' + price + '</b> instead of ₹499.'}</p>`;
+    h += `<p><button class="btn btn-gold btn-block" onclick="confirmProCheckout()">${price===0 ? 'Get Pro free' : 'Pay ₹' + price + ' with Cashfree'}</button></p>`;
+    h += `<p><button class="btn btn-ghost btn-block" onclick="state.appliedCoupon=null;renderPlanBox();showProCheckout();">Remove coupon</button></p>`;
+  } else {
+    h += `<p style="margin:0 0 10px;">Pro is ₹499/month. Have a coupon?</p>`;
+    h += `<div style="display:flex;gap:8px;"><input id="payCouponCode" placeholder="Coupon code" style="text-transform:uppercase;flex:1;" /><button class="btn btn-gold" onclick="applyProCoupon()">Apply</button></div>`;
+    h += `<p id="payCouponMsg" class="hint"></p>`;
+    h += `<p><button class="btn btn-gold btn-block" onclick="confirmProCheckout()">Continue — ₹499</button></p>`;
+  }
+  $('payBody').innerHTML = h;
+  $('payActions').innerHTML = `<button class="btn btn-ghost btn-block" onclick="closeModal('payModal')">${t('close')}</button>`;
+  openModal('payModal');
+}
+async function applyProCoupon(){
+  const code = ($('payCouponCode').value||'').trim().toUpperCase();
+  const msg = $('payCouponMsg'); if(!code){ if(msg) msg.textContent='Enter a coupon code.'; return; }
+  let res=null; try{ res = await fnFetch(CONFIG.FN.validateCoupon, { code, user_id: state.user.id }); }catch(e){ res=null; }
+  if(!res || !res.valid){ if(msg) msg.textContent = (res && res.message) || 'We could not verify that coupon right now.'; return; }
+  state.appliedCoupon = { code, percent: res.percent||0, credits: res.credits||0 };
+  renderPlanBox(); showProCheckout();
+}
+async function confirmProCheckout(){
+  const price = proPrice();
+  const c = state.appliedCoupon;
+  let token=null; try{ const s=await sb.auth.getSession(); token=s&&s.data&&s.data.session?s.data.session.access_token:null; }catch(e){}
+  if(price===0 && c){
+    // 100% off — the server grants Pro, Cashfree is skipped entirely.
+    $('payTitle').textContent = 'Go Pro — ₹499/month';
+    $('payBody').textContent = 'Applying coupon ' + c.code + '…';
+    $('payActions').innerHTML = '';
+    let res=null; try{ res = await fnFetch(CONFIG.FN.applyCoupon, { code:c.code, user_id:state.user.id, purpose:'pro_monthly', redeem:true }, token); }catch(e){ res=null; }
+    if(res && res.ok && res.granted==='pro'){
+      state.plan='pro'; state.proExpires = new Date(Date.now()+30*86400000).toISOString().slice(0,10); state.appliedCoupon=null;
+      if(res.credits>0) state.credits += res.credits;
+      closeModal('payModal'); refreshAppChrome(); renderPlanBox();
+      toast('Welcome to Pro — coupon ' + c.code + ' applied, no payment needed.');
+    } else {
+      $('payBody').textContent = 'We could not apply that coupon. ' + ((res && res.message)||'Please try again or continue without a coupon.');
+      $('payActions').innerHTML = `<button class="btn btn-gold btn-block" onclick="state.appliedCoupon=null;renderPlanBox();showProCheckout()">Try again</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeModal('payModal')">${t('close')}</button>`;
+    }
+    return;
+  }
+  // Paid path — full price, or the discounted price after a coupon.
+  $('payTitle').textContent = 'Go Pro — ₹' + price + '/month';
+  $('payBody').textContent = 'Contacting Cashfree securely… your card and UPI details never touch this page.';
+  $('payActions').innerHTML = '';
+  let order=null;
+  try{ order = await fnFetch(CONFIG.FN.createOrder, { purpose:'pro_monthly', amount:price, credits:0 }, token); }catch(e){ order=null; }
+  if(order && order.payment_session_id && window.Cashfree){
+    $('payBody').textContent = 'Opening Cashfree checkout…';
+    let result=null;
+    try{ result = await window.Cashfree({ mode:'production' }).checkout({ paymentSessionId: order.payment_session_id, redirectTarget:'_modal' }); }catch(e){ result={ error:true }; }
+    const paid = !!(result && (result.paymentDetails || result.orderId) && !result.error);
+    if(paid){
+      state.plan='pro'; state.proExpires = new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+      if(c){ try{ const r2 = await fnFetch(CONFIG.FN.applyCoupon, { code:c.code, user_id:state.user.id, purpose:'pro_monthly', redeem:true }, token); if(r2 && r2.credits>0) state.credits += r2.credits; }catch(e){} state.appliedCoupon=null; }
+      closeModal('payModal'); refreshAppChrome(); renderPlanBox();
+      toast('Payment successful — welcome to Pro!');
+      return;
+    }
+    $('payBody').textContent = 'Checkout closed. If you paid, Pro activates once Cashfree confirms it — check the Dashboard in a minute. If not, try again.';
+    $('payActions').innerHTML = `<button class="btn btn-gold btn-block" onclick="closeModal('payModal');startCheckout('pro')">Try again</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeModal('payModal')">${t('close')}</button>`;
+    return;
+  }
+  $('payBody').textContent = 'We could not start the payment just now. No money has been charged — please check your connection and try again. If it keeps failing, message us on WhatsApp at ' + CONFIG.CONTACT.phoneDisplay + ' and we will sort it out.';
+  $('payActions').innerHTML = `<button class="btn btn-gold btn-block" onclick="closeModal('payModal');startCheckout('pro')">Try again</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeModal('payModal')">${t('close')}</button>`;
+}
+
 /* ---------------- Cashfree checkout (via Edge Function) ---------------- */
 async function startCheckout(kind, presetAmt){
   if(!state.user){ openLogin(kind==='pro'?'pro':'buy'); return; }
-  const amt = kind==='pro' ? CONFIG.PRO_PRICE : kind==='voice' ? 99 : Math.max(10, parseInt(($('buyAmt')||{}).value||presetAmt||49,10)||49);
+  if(kind==='pro'){ showProCheckout(); return; }
+  const amt = kind==='voice' ? 99 : Math.max(10, parseInt(($('buyAmt')||{}).value||presetAmt||49,10)||49);
   const title = kind==='pro' ? 'Go Pro — ₹499/month' : kind==='voice' ? 'Voice top-up — ₹99' : 'Buy ' + amt + ' credits — ₹' + amt;
   $('payTitle').textContent = title;
   $('payBody').textContent = 'Contacting Cashfree securely… your card and UPI details never touch this page.';
@@ -1654,14 +1744,26 @@ async function startCheckout(kind, presetAmt){
     <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeModal('payModal')">${t('close')}</button>`;
 }
 async function applyCoupon(){
-  const code = $('couponCode').value.trim().toUpperCase(); if(!code){ toast('Enter a coupon code.'); return; }
+  const code = ($('couponCode').value||'').trim().toUpperCase(); if(!code){ toast('Enter a coupon code.'); return; }
+  if(!state.user){ openLogin('buy'); return; }
   let res = null;
-  try{ res = await fnFetch(CONFIG.FN.validateCoupon, { code, plan: state.plan }); }catch(e){ res = null; }
+  try{ res = await fnFetch(CONFIG.FN.validateCoupon, { code, user_id: state.user.id }); }catch(e){ res = null; }
   if(!res){ toast('We could not verify that coupon right now. Please check your connection and try again.'); return; }
-  if(!res.ok){ toast(res.message || 'Coupon could not be applied.'); return; }
-  const c = state.coupons.find(x=>x.code===code); if(c){ c.used++; state.couponUses[code]=(state.couponUses[code]||0)+1; }
-  if(res.type==='credits' || res.type==='both'){ state.credits += res.value; toast('Coupon applied — ' + res.value + ' free credits added.'); }
-  if(res.type==='percent' || res.type==='both'){ toast('Coupon applied — ' + res.value + '% off your next checkout.'); }
+  if(!res.valid){ toast(res.message || 'Coupon could not be applied.'); return; }
+  const percent = res.percent||0, credits = res.credits||0;
+  if(percent>0){
+    // % discount — held for the next checkout (Pro upgrade applies it, then redeems it).
+    state.appliedCoupon = { code, percent, credits };
+    toast('Coupon applied — ' + percent + '% off your next checkout.' + (credits>0 ? ' +' + credits + ' free credits on redemption.' : ''));
+  } else if(credits>0){
+    // Free-credits coupon — redeem it now on the server so it counts as used.
+    let r2=null; try{ r2 = await fnFetch(CONFIG.FN.applyCoupon, { code, user_id: state.user.id, purpose:'starter_recharge', redeem:true }); }catch(e){ r2=null; }
+    if(r2 && r2.ok){ state.credits += credits; toast('Coupon applied — ' + credits + ' free credits added.'); }
+    else { toast((r2 && r2.message) || 'Coupon could not be applied.'); return; }
+  } else {
+    state.appliedCoupon = { code, percent:0, credits:0 };
+    toast('Coupon applied.');
+  }
   refreshAppChrome(); renderPlanBox();
 }
 
