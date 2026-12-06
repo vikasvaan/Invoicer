@@ -1,31 +1,33 @@
-# VAAN Invoice
+# VAAN Invoicer
 
-Mobile-first GST invoicing PWA for Indian small businesses — create invoices, voice-to-invoice, PDF download. Maroon theme, English / हिन्दी / Italiano.
+Navy + gold GST invoicing PWA for Indian small businesses — template builder, invoice & quotation, voice AI, dashboard, tax engine. Single-file app, no build step.
 
 Live site target: **invoice.vaanconsultancy.in** (Cloudflare Pages).
 
 ## What's in this repo
 
-- `index.html` — the whole app (single file, no build step)
+- `index.html` — the whole app (single file; Supabase URL + publishable key in CONFIG)
 - `manifest.json` + `sw.js` + `icons/` — PWA install + offline shell
-- `supabase/schema.sql` — tables, RLS policies, `finalize_invoice()` numbering + credit deduction
+- `supabase/schema.sql` — tables, RLS, `finalize_invoice()` numbering + credit deduction, coupons, voice usage
+- `supabase/functions/` — Edge Functions (Deno): `cashfree-create-order`, `cashfree-webhook` (signature-verified), `groq-parse` (Hinglish voice → invoice fields), `ai-assistant` (Gemini → Groq fallback), `validate-coupon`
 
 ## Plans & credits
 
 | Plan | Price | Invoices |
 |---|---|---|
 | Free | ₹0 | 3 credits total on signup (watermarked PDFs) |
-| Starter | ₹1 = 1 credit | 1 credit per PDF (never expires) |
-| Pro | ₹499/month | Unlimited invoices, 100 voice/month |
+| Starter | ₹1 = 1 credit | 1 credit per export (never expires, watermark) |
+| Pro | ₹499/month | Unlimited invoices, no watermark, Dashboard, Voice AI 100/mo |
 
-1 credit is deducted only when a PDF is first generated. Re-downloads are free. Balance always comes from the `credits_ledger` — never a stored number.
+1 credit is deducted only on an invoice's first export. Re-downloads are free. Balance always comes from the `credits_ledger`. The watermark is burned into the exported canvas pixels.
 
-## Setup (5 minutes)
+## Setup
 
-1. **Supabase:** create a project, run `supabase/schema.sql` in the SQL editor, enable Email auth.
-2. **Cashfree:** create an app, get the App ID + Secret Key (test mode first).
-3. **App:** open the site → Settings → paste the Supabase URL + anon key and the Cashfree App ID. (Until keys are set, the app runs on demo data and takes no payment.)
-4. **Deploy:** connect this repo to Cloudflare Pages (or GitHub Pages) — output is static, no build command.
+1. **Supabase:** create a project, run `supabase/schema.sql` in the SQL editor, enable Email + Google auth.
+2. **Secrets** (Supabase dashboard → Edge Functions → Secrets): `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENVIRONMENT` (= `PRODUCTION`), `GROQ_API_KEY`, `GEMINI_API_KEY`.
+3. **Deploy functions:** `supabase functions deploy cashfree-create-order cashfree-webhook groq-parse ai-assistant validate-coupon`
+4. **Cashfree dashboard:** set the webhook URL to `https://<project>.supabase.co/functions/v1/cashfree-webhook`.
+5. **Deploy the site:** connect this repo to Cloudflare Pages (or GitHub Pages) — output is static, no build command. Admin panel login: `invoicer@admin.in`.
 
 ## GST rules
 

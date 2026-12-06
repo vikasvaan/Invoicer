@@ -187,3 +187,58 @@ begin
   end if;
 end;
 $$;
+
+-- ================= v2 additions (VAAN Invoicer final blueprint) =================
+-- Invoice vs Quotation, Paid / To Be Paid, transaction type, admin flag.
+alter table public.invoices add column if not exists doc_type text default 'invoice' check (doc_type in ('invoice', 'quotation'));
+alter table public.invoices add column if not exists payment_status text default 'paid' check (payment_status in ('paid', 'pending'));
+alter table public.invoices add column if not exists transaction_type text default 'cash' check (transaction_type in ('cash', 'upi', 'card', 'others'));
+alter table public.invoices add column if not exists buyer_mobile text;
+alter table public.profiles add column if not exists is_admin boolean default false;
+alter table public.profiles add column if not exists city text;
+alter table public.profiles add column if not exists country text;
+alter table public.profiles add column if not exists signing_authority text;
+alter table public.profiles add column if not exists signature_data text; -- typed/drawn/uploaded signature (data URL or text)
+alter table public.profiles add column if not exists custom_taxes jsonb default '[]'::jsonb; -- [{name, rate, side: 'client'|'owner'}]
+
+-- ============ coupons (admin-created; soft-delete via deleted_at) ============
+create table if not exists public.coupons (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,
+  free_credits int default 0,
+  percent_off int default 0,
+  max_uses int,
+  per_user_limit int,
+  expires_at timestamptz,
+  deleted_at timestamptz,
+  created_at timestamptz default now()
+);
+alter table public.coupons enable row level security;
+drop policy if exists "coupons readable by all logged-in users" on public.coupons;
+create policy "coupons readable by all logged-in users" on public.coupons
+  for select using (auth.uid() is not null);
+
+-- ============ coupon_redemptions ============
+create table if not exists public.coupon_redemptions (
+  id uuid primary key default gen_random_uuid(),
+  coupon_id uuid not null references public.coupons (id),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz default now()
+);
+alter table public.coupon_redemptions enable row level security;
+drop policy if exists "own redemptions" on public.coupon_redemptions;
+create policy "own redemptions" on public.coupon_redemptions
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ============ voice_usage (Pro: 100 voice invoices/month) ============
+create table if not exists public.voice_usage (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  invoice_id uuid,
+  created_at timestamptz default now()
+);
+alter table public.voice_usage enable row level security;
+drop policy if exists "own voice usage" on public.voice_usage;
+create policy "own voice usage" on public.voice_usage
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
