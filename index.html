@@ -1384,10 +1384,11 @@ async function parseVoiceText(txt){
   txt = (txt||'').trim(); if(!txt) return;
   $('voiceStatus').textContent = 'Understanding…';
   let parsed = null;
-  try{ const r = await fnFetch(CONFIG.FN.groqParse, { transcript: txt }); if(r && (r.customer || (r.items && r.items.length))) parsed = r; }catch(e){/* fall back locally */}
+  try{ const r = await fnFetch(CONFIG.FN.groqParse, { transcript: txt }); const p = (r && r.parsed) || r; if(p && (p.partyName || p.customer || (p.items && p.items.length))) parsed = { customer: p.customer || p.partyName || '', phone: p.phone || '', items: (p.items||[]).map(i=>({ name: i.name || i.desc || 'Item', qty: i.qty||1, price: (i.price ?? i.rate ?? 0) })), status: p.status || (p.paymentMode==='credit' ? 'due' : 'paid') }; }catch(e){/* fall back locally */}
   if(!parsed) parsed = localParseHinglish(txt);
   if(!parsed.items.length){ $('voiceStatus').textContent = t('ai_nap'); logVoiceAttempt(); return; }
   if(parsed.customer) $('custName').value = parsed.customer;
+  if(parsed.phone && !$('custMobile').value) $('custMobile').value = parsed.phone;
   $('itemsHost').innerHTML = '';
   parsed.items.forEach(i=> addItem(i.name, i.qty, i.price));
   setPayStatus(parsed.status==='due' ? 'due' : 'paid'); // voice bills default to Paid
@@ -1617,7 +1618,7 @@ async function sendChat(){
   const inp = $('chatInput'); const text = inp.value.trim(); if(!text) return;
   inp.value=''; pushMsg('me', text);
   let reply = null;
-  try{ const r = await fnFetch(CONFIG.FN.aiAssistant, { message: text, lang: state.lang }); if(r && r.reply) reply = r.reply; }catch(e){ reply = null; }
+  try{ const r = await fnFetch(CONFIG.FN.aiAssistant, { question: text, lang: state.lang }); if(r && (r.answer || r.reply)) reply = r.answer || r.reply; }catch(e){ reply = null; }
   if(!reply) reply = cannedAnswer(text);
   if(!reply) reply = t('ai_nap') + ' Meanwhile: plans, credits, coupons, taxes and Voice AI are covered on the Help page.';
   pushMsg('bot', reply);

@@ -593,7 +593,7 @@ async function sendChat(){
   const inp = $('chatInput'); const text = inp.value.trim(); if(!text) return;
   inp.value=''; pushMsg('me', text);
   let reply = null;
-  try{ const r = await fnFetch(CONFIG.FN.aiAssistant, { message: text, lang: state.lang }); if(r && r.reply) reply = r.reply; }catch(e){ reply = null; }
+  try{ const r = await fnFetch(CONFIG.FN.aiAssistant, { question: text, lang: state.lang }); if(r && (r.answer || r.reply)) reply = r.answer || r.reply; }catch(e){ reply = null; }
   if(!reply) reply = cannedAnswer(text);
   if(!reply) reply = t('ai_nap') + ' Meanwhile: plans, credits, coupons, taxes and Voice AI are covered in the FAQ above.';
   pushMsg('bot', reply);

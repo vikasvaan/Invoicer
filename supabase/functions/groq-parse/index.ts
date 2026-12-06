@@ -1,62 +1,68 @@
 // groq-parse — turns a spoken Hinglish sentence into invoice fields (Voice AI, Pro).
-// Secret: GROQ_API_KEY (set in Supabase dashboard).
-// Contract with the app (index.html): request { transcript } → response fields the app reads:
-//   customer (name), items: [{ name, qty, price }], status ('paid' | 'due').
-// Also returns the longer field names (buyer_name, desc, rate, paid, gst_rate) for other clients.
-// Example: 'Raju ke liye 4 shoes 1500 ka' → customer Raju, one item shoes qty 4 price 1500, status paid.
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
-const GROQ_MODEL = "openai/gpt-oss-120b"; // Groq retired llama-3.3-70b-versatile + llama-3.1-8b-instant on 16 Aug 2026; gpt-oss-120b is Groq's named replacement
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODEL = "openai/gpt-oss-120b";
 
-serve(async (req) => {
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  const { transcript } = await req.json().catch(() => ({}));
-  if (!transcript) return new Response(JSON.stringify({ error: "transcript required" }), { status: 400 });
-  const apiKey = Deno.env.get("GROQ_API_KEY");
-  if (!apiKey) return new Response(JSON.stringify({ error: "AI is taking a quick nap. Please type manually." }), { status: 503 });
+const SYSTEM = `You convert a spoken Hinglish invoice sentence into strict JSON.
+Return ONLY JSON, no markdown, no explanation.
+Schema: {"partyName":string|null,"phone":string|null,"items":[{"name":string,"qty":number,"price":number}],"discount":number,"paymentMode":string|null}
+Rules:
+- partyName: customer name if spoken, else null.
+- phone: digits only if spoken (Indian numbers may be spoken digit by digit in English or Hindi), else null.
+- items: list of goods/services with qty and price. qty defaults to 1 if not spoken. price is per-unit in rupees.
+- discount: total discount in rupees if spoken, else 0.
+- paymentMode: "cash" | "upi" | "card" | "credit" if spoken, else null.
+- Numbers may be in Hinglish words ("do", "teen", "sau", "hazaar") - convert to digits.
+- If something is unclear, use null/0/[] rather than guessing.`;
 
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      temperature: 0,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            "You parse Indian shopkeeper speech (Hindi/Hinglish/English) into invoice JSON. " +
-            "Return ONLY JSON: {\"buyer_name\": string|null, \"items\": [{\"desc\": string, \"qty\": number, \"unit\": string, \"rate\": number}], \"gst_rate\": number|null, \"paid\": boolean}. " +
-            "Example: 'Raju ke liye 4 shoes 1500 ka' → buyer Raju, one item shoes qty 4 rate 1500, paid true. " +
-            "Default paid true unless the speaker says udhaar/pending/due. Default gst_rate null when not mentioned.",
-        },
-        { role: "user", content: transcript },
-      ],
-    }),
-  });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    return new Response(JSON.stringify({ error: "AI is taking a quick nap. Please type manually.", detail: detail.slice(0, 300) }), { status: 502 });
-  }
-  const data = await res.json();
-  let parsed: { buyer_name?: string | null; items?: { desc?: string; qty?: number; unit?: string; rate?: number }[]; gst_rate?: number | null; paid?: boolean } = {};
-  try { parsed = JSON.parse(data.choices[0].message.content); } catch { /* fall through */ }
-  const items = (parsed.items ?? []).map((i) => ({
-    desc: i.desc ?? "",
-    name: i.desc ?? "",
-    qty: typeof i.qty === "number" ? i.qty : 1,
-    unit: i.unit ?? "",
-    rate: typeof i.rate === "number" ? i.rate : 0,
-    price: typeof i.rate === "number" ? i.rate : 0,
-  }));
-  const paid = parsed.paid !== false;
-  return new Response(JSON.stringify({
-    buyer_name: parsed.buyer_name ?? null,
-    customer: parsed.buyer_name ?? null,
-    items,
-    gst_rate: parsed.gst_rate ?? null,
-    paid,
-    status: paid ? "paid" : "due",
-  }), { headers: { "Content-Type": "application/json" } });
-});
+function extractJSON(text: string): unknown {
+  const cleaned = text.replace(/```json|```/g, "").trim();
+    const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+        if (start === -1 || end === -1) throw new Error("No JSON in Groq response");
+          return JSON.parse(cleaned.slice(start, end + 1));
+          }
+
+          serve(async (req) => {
+            const cors = {
+                "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+                        "Access-Control-Allow-Methods": "POST, OPTIONS",
+                          };
+                            if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+                              if (req.method !== "POST") return Response.json({ error: "POST only" }, { status: 405, headers: cors });
+
+                                try {
+                                    const { transcript } = await req.json();
+                                        if (!transcript || typeof transcript !== "string" || !transcript.trim()) {
+                                              return Response.json({ error: "transcript required" }, { status: 400, headers: cors });
+                                                  }
+                                                      const key = Deno.env.get("GROQ_API_KEY");
+                                                          if (!key) return Response.json({ error: "GROQ_API_KEY missing" }, { status: 500, headers: cors });
+
+                                                              const res = await fetch(GROQ_URL, {
+                                                                    method: "POST",
+                                                                          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+                                                                                body: JSON.stringify({
+                                                                                        model: MODEL,
+                                                                                                temperature: 0,
+                                                                                                        response_format: { type: "json_object" },
+                                                                                                                messages: [
+                                                                                                                          { role: "system", content: SYSTEM },
+                                                                                                                                    { role: "user", content: transcript.trim() },
+                                                                                                                                            ],
+                                                                                                                                                  }),
+                                                                                                                                                      });
+                                                                                                                                                          const data = await res.json().catch(() => ({}));
+                                                                                                                                                              if (!res.ok) {
+                                                                                                                                                                    return Response.json({ error: data?.error?.message || `Groq ${res.status}` }, { status: 502, headers: cors });
+                                                                                                                                                                        }
+                                                                                                                                                                            const content = data?.choices?.[0]?.message?.content || "";
+                                                                                                                                                                                const parsed = extractJSON(content);
+                                                                                                                                                                                    return Response.json({ parsed }, { headers: cors });
+                                                                                                                                                                                      } catch (e) {
+                                                                                                                                                                                          return Response.json({ error: String(e) }, { status: 500, headers: cors });
+                                                                                                                                                                                            }
+                                                                                                                                                                                            });
+                                                                                                                                                                                            
