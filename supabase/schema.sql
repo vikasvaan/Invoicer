@@ -211,12 +211,15 @@ alter table public.profiles add column if not exists custom_taxes jsonb default 
 create table if not exists public.coupons (
   id uuid primary key default gen_random_uuid(),
   code text unique not null,
+  applies_to text default 'both',
   free_credits int default 0,
-  percent_off int default 0,
+  discount_percent numeric default 0,
+  min_spend numeric default 0,
+  expires_at timestamptz,
   max_uses int,
   per_user_limit int,
-  expires_at timestamptz,
-  deleted_at timestamptz,
+  active boolean default true,
+  created_by uuid,
   created_at timestamptz default now()
 );
 alter table public.coupons enable row level security;

@@ -13,7 +13,7 @@ serve(async (req) => {
     .from("coupons")
     .select("*")
     .eq("code", String(code).trim().toUpperCase())
-    .is("deleted_at", null)
+    .eq("active", true)
     .single();
   if (!coupon) return new Response(JSON.stringify({ valid: false, message: "Invalid coupon" }), { headers: { "Content-Type": "application/json" } });
   if (coupon.expires_at && new Date(coupon.expires_at) < new Date()) {
@@ -29,6 +29,6 @@ serve(async (req) => {
   }
   return new Response(JSON.stringify({
     valid: true, coupon_id: coupon.id,
-    credits: coupon.free_credits ?? 0, percent: coupon.percent_off ?? 0,
+    credits: coupon.free_credits ?? 0, percent: coupon.discount_percent ?? 0,
   }), { headers: { "Content-Type": "application/json" } });
 });

@@ -453,7 +453,7 @@ function adminTab(name){
 function renderAdmin(){
   const pro = cache.profiles.filter(u=>u.plan==='pro').length;
   const revenue = cache.payments.filter(o=>o.status==='paid').reduce((s,o)=>s+(Number(o.amount_paise)||0)/100,0);
-  const activeCoupons = cache.coupons.filter(c=>!c.deleted_at).length;
+  const activeCoupons = cache.coupons.filter(c=>c.active).length;
   $('adminStats').innerHTML = [
     ['Users', cache.profiles.length], ['Pro users', pro], ['Revenue', inr(revenue)], ['Active coupons', activeCoupons]
   ].map(x=>`<div class="stat"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
@@ -497,11 +497,11 @@ function renderAdmin(){
     h = tableWrap(['Code','Type','Value','Used / Max','Per user','Min spend','Applies to','Expiry','Status',''],
       cache.coupons.map(c=>{
         const used = cache.redemptions.filter(r=>r.coupon_id===c.id).length;
-        const type = (c.percent_off>0 && c.free_credits>0) ? 'Both' : (c.percent_off>0 ? '% discount' : 'Free credits');
-        const val = (c.percent_off>0 && c.free_credits>0) ? (c.percent_off+'% + '+c.free_credits+' credits') : (c.percent_off>0 ? c.percent_off+'%' : c.free_credits+' credits');
-        const obj = { code:c.code, type, value:val, used, max_uses:c.max_uses, per_user_limit:c.per_user_limit, min_spend:c.min_spend, applies_to:c.applies_to, expires_at:c.expires_at||'', deleted_at:c.deleted_at||'' };
-        return `<tr class="rowlink" onclick='detail("Coupon ${esc(c.code)}", ${rowObj(obj)}, ${rowObj(c)})'><td class="mono"><b>${esc(c.code)}</b></td><td>${type}</td><td>${esc(val)}</td><td>${used} / ${c.max_uses==null?'∞':c.max_uses}</td><td>${c.per_user_limit==null?'—':c.per_user_limit}</td><td>${c.min_spend!=null?inr(c.min_spend):'—'}</td><td>${esc(c.applies_to||'both')}</td><td>${esc((c.expires_at||'').slice(0,10)||'—')}</td><td>${c.deleted_at?'<span class="chip grey">Disabled</span>':'<span class="chip green">Active</span>'}</td>
-        <td>${c.deleted_at?`<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();toggleCoupon('${c.id}',false)">Enable</button>`:`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleCoupon('${c.id}',true)">Disable</button>`} <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteCoupon('${c.id}')">Delete</button></td></tr>`;
+        const type = (c.discount_percent>0 && c.free_credits>0) ? 'Both' : (c.discount_percent>0 ? '% discount' : 'Free credits');
+        const val = (c.discount_percent>0 && c.free_credits>0) ? (c.discount_percent+'% + '+c.free_credits+' credits') : (c.discount_percent>0 ? c.discount_percent+'%' : c.free_credits+' credits');
+        const obj = { code:c.code, type, value:val, used, max_uses:c.max_uses, per_user_limit:c.per_user_limit, min_spend:c.min_spend, applies_to:c.applies_to, expires_at:c.expires_at||'', active:c.active };
+        return `<tr class="rowlink" onclick='detail("Coupon ${esc(c.code)}", ${rowObj(obj)}, ${rowObj(c)})'><td class="mono"><b>${esc(c.code)}</b></td><td>${type}</td><td>${esc(val)}</td><td>${used} / ${c.max_uses==null?'∞':c.max_uses}</td><td>${c.per_user_limit==null?'—':c.per_user_limit}</td><td>${c.min_spend!=null?inr(c.min_spend):'—'}</td><td>${esc(c.applies_to||'both')}</td><td>${esc((c.expires_at||'').slice(0,10)||'—')}</td><td>${c.active?'<span class="chip green">Active</span>':'<span class="chip grey">Disabled</span>'}</td>
+        <td>${c.active?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleCoupon('${c.id}',true)">Disable</button>`:`<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();toggleCoupon('${c.id}',false)">Enable</button>`} <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteCoupon('${c.id}')">Delete</button></td></tr>`;
       }).join('') || '<tr><td colspan="10" style="color:var(--muted);">No coupons yet.</td></tr>');
   }
   $('adminTableHost').innerHTML = h;
@@ -514,34 +514,29 @@ async function createCoupon(){
   const val = parseInt($('ncValue').value,10)||0;
   const row = {
     code,
-    percent_off: (type==='percent'||type==='both') ? val : 0,
+    discount_percent: (type==='percent'||type==='both') ? val : 0,
     free_credits: (type==='credits'||type==='both') ? val : 0,
     max_uses: parseInt($('ncMax').value,10)||null,
     per_user_limit: parseInt($('ncPerUser').value,10)||1,
     expires_at: $('ncExpiry').value ? new Date($('ncExpiry').value+'T23:59:59').toISOString() : null,
-    min_spend: parseInt($('ncMin').value,10)||null,
-    applies_to: $('ncApplies').value || 'both'
+    min_spend: parseInt($('ncMin').value,10)||0,
+    applies_to: $('ncApplies').value || 'both',
+    active: true
   };
-  let { error } = await sb.from('coupons').insert(row);
-  if(error && /column|applies_to|min_spend/i.test(error.message||'')){
-    // Live DB may not have the new coupon columns yet — retry with the legacy fields only.
-    const legacy = { code:row.code, percent_off:row.percent_off, free_credits:row.free_credits, max_uses:row.max_uses, per_user_limit:row.per_user_limit, expires_at:row.expires_at };
-    const r2 = await sb.from('coupons').insert(legacy);
-    if(!r2.error){ toast('Coupon ' + code + ' created (min-spend / applies-to not saved — run the new coupon-columns SQL in Supabase first).'); await loadAll(); renderAdmin(); return; }
-    error = r2.error;
-  }
+  const { error } = await sb.from('coupons').insert(row);
   if(error){ toast('Could not create coupon: ' + error.message); return; }
   toast('Coupon ' + code + ' created.');
   await loadAll(); renderAdmin();
 }
 async function deleteCoupon(id){
-  const { error } = await sb.from('coupons').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+  if(!confirm('Delete this coupon permanently?')) return;
+  const { error } = await sb.from('coupons').delete().eq('id', id);
   if(error){ toast('Could not delete coupon: ' + error.message); return; }
-  toast('Coupon soft-deleted.');
+  toast('Coupon deleted.');
   await loadAll(); renderAdmin();
 }
 async function toggleCoupon(id, disable){
-  const { error } = await sb.from('coupons').update({ deleted_at: disable ? new Date().toISOString() : null }).eq('id', id);
+  const { error } = await sb.from('coupons').update({ active: !disable }).eq('id', id);
   if(error){ toast('Could not update coupon: ' + error.message); return; }
   toast(disable ? 'Coupon disabled.' : 'Coupon enabled.');
   await loadAll(); renderAdmin();
