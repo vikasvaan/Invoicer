@@ -3,7 +3,7 @@
 // If both fail, the client shows: "AI is taking a quick nap. Please type manually."
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const GEMINI_MODEL = "gemini-3.5-flash"; // change this one line if Google renames the model
+const GEMINI_MODEL = "gemini-3.5-flash-lite"; // gemini-3.5-flash is retired for new keys (Dec 2026) — lite is the current free-tier Flash
 
 async function askGemini(apiKey: string, message: string, history: { role: string; text: string }[]): Promise<string | null> {
   const res = await fetch(
