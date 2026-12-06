@@ -277,9 +277,6 @@ create policy "admins read all invoices" on public.invoices
 drop policy if exists "admins read all payments" on public.payments;
 create policy "admins read all payments" on public.payments
   for select using (public.is_admin());
-drop policy if exists "admins read all counters" on public.invoice_counters;
-create policy "admins read all counters" on public.invoice_counters
-  for select using (public.is_admin());
 drop policy if exists "admins read all redemptions" on public.coupon_redemptions;
 create policy "admins read all redemptions" on public.coupon_redemptions
   for select using (public.is_admin());
