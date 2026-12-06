@@ -198,6 +198,11 @@ footer.site .powered{font-size:13px;color:#8f97bb;border-top:1px solid #26336b;p
 .receipt .num{text-align:right;font-variant-numeric:tabular-nums;}
 .receipt .rtotal{display:flex;justify-content:space-between;font-weight:800;font-size:15.5px;border-top:2px solid #0A1128;padding-top:8px;margin-top:8px;}
 .receipt .rsub{display:flex;justify-content:space-between;color:#454a5c;font-size:12.8px;margin-top:3px;}
+.receipt .rbox{border:1.5px solid #0A1128;border-radius:8px;padding:10px 12px 12px;margin-top:10px;position:relative;}
+.receipt .rbox table{margin-top:0;}
+.receipt .rbox th{border-bottom:1.5px solid #0A1128;}
+.receipt .rbox td{border-bottom:1px solid #ddd5bd;}
+.receipt .rbox .rsub{border-top:1px solid #e7e0c9;padding-top:5px;}
 .receipt .rfoot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;gap:10px;}
 .receipt .rsig{text-align:center;min-width:110px;}
 .receipt .rsig .sigline{font-size:24px;color:#0A1128;line-height:1.1;min-height:28px;}
@@ -1065,7 +1070,9 @@ function receiptHTML(o){
   const rows = o.items.filter(i=>i.name||i.price).map((i,ix)=>`
     <tr><td>${ix+1}. ${esc(i.name)||'—'}</td><td class="num">${Number(i.qty)||0}</td><td class="num">${inr((Number(i.qty)||0)*(Number(i.price)||0))}</td></tr>`).join('')
     || `<tr><td colspan="3" style="color:#9aa0b0;">—</td></tr>`;
-  const taxRows = tot.taxLines.map(x=>`<div class="rsub"><span>${esc(x.name)} ${x.rate}%</span><span>${inr(x.amt)}</span></div>`).join('');
+  const roundedTaxTotal = tot.taxLines.reduce((s,x)=>s+Math.round(x.amt),0);
+  const displayTotal = tot.sub + roundedTaxTotal;
+  const taxRows = tot.taxLines.map(x=>`<div class="rsub"><span>${esc(x.name)} ${x.rate}%</span><span>${inr(Math.round(x.amt))}</span></div>`).join('');
   const wm = state.plan!=='pro' ? `<div class="wmark">Made with VAAN Invoicer · invoice.vaanconsultancy.in</div>` : '';
   const addr = [p.city, p.state, p.country].filter(Boolean).join(', ');
   const title = o.docType==='quotation' ? t('quotation') : (o.payStatus==='paid' ? t('payment_receipt') : t('invoice'));
@@ -1088,15 +1095,15 @@ function receiptHTML(o){
       <div class="det">${esc(addr)}${p.phone? '<br/>Phone: ' + esc(p.dial+' '+p.phone) + ' • WhatsApp: ' + esc(p.dial+' '+p.phone):''}</div></div>
     <div class="fromblock"><div class="lbl">${t('bill_to').toUpperCase()}:</div>
       <b>${esc(o.customer)||'—'}</b>${o.mobile?`<div class="det">${esc(o.mobile)}</div>`:''}</div>
-    <table style="margin-top:10px;position:relative;"><thead><tr>
-      <th>${t('desc')}</th><th class="num">${t('qty')}</th><th class="num">${t('amount')}</th>
-    </tr></thead><tbody>${rows}</tbody></table>
-    <div style="position:relative;">
+    <div class="rbox">
+      <table style="position:relative;"><thead><tr>
+        <th>${t('desc')}</th><th class="num">${t('qty')}</th><th class="num">${t('amount')}</th>
+      </tr></thead><tbody>${rows}</tbody></table>
       <div class="rsub"><span>${t('subtotal')}</span><span>${inr(tot.sub)}</span></div>
       ${taxRows}
-      <div class="rtotal"><span>${o.payStatus==='paid'?t('total_paid'):t('total_due')}</span><span>${inr(tot.total)}</span></div>
-      <div class="rwords">${t('amount_words')}: ${esc(amountInWords(tot.total))}</div>
+      <div class="rtotal"><span>${o.payStatus==='paid'?t('total_paid'):t('total_due')}</span><span>${inr(displayTotal)}</span></div>
     </div>
+    <div class="rwords">${t('amount_words')}: ${esc(amountInWords(displayTotal))}</div>
     <div class="rsvc"><h4>${t('service_details')}</h4><ul>
       <li>• ${t('service_for')} <b>${esc(o.customer)||'—'}</b>${svcName? ' — ' + esc(svcName):''}</li>
       <li>${t('txn_type')}: <b>${esc(o.txn||'—')}</b></li>
@@ -1105,7 +1112,7 @@ function receiptHTML(o){
     </ul></div>
     <div class="rfoot">
       ${o.txn?`<div style="font-size:11.5px;color:#5d6274;max-width:55%;">${esc(o.txn)}</div>`:'<div></div>'}
-      <div class="rsig">${signatureHTML()}<small>${t('for_sign')}</small><div style="font-size:11px;">${esc(p.signer||'')}</div><div style="font-size:11px;color:#5d6274;">${esc(p.business||'')}</div></div>
+      <div class="rsig">${signatureHTML()}<small>${t('for_sign')}</small><div style="font-size:11px;color:#5d6274;">${esc(p.business||'')}</div></div>
     </div>
     ${links.length?`<div class="rlinks">${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a>`).join('')}</div>`:''}
     ${wm}
@@ -1321,9 +1328,9 @@ function syncPreview(){
   const host = $('appPreview'); if(!host || !$('appView').classList.contains('open')) return;
   const inv = currentInvoice(); const tot = computeTotals(inv.items);
   host.innerHTML = receiptHTML(inv);
-  const taxRows = tot.taxLines.map(x=>`<div class="rsub" style="display:flex;justify-content:space-between;"><span>${esc(x.name)} ${x.rate}%</span><span>${inr(x.amt)}</span></div>`).join('');
+  const taxRows = tot.taxLines.map(x=>`<div class="rsub" style="display:flex;justify-content:space-between;"><span>${esc(x.name)} ${x.rate}%</span><span>${inr(Math.round(x.amt))}</span></div>`).join('');
   $('totalsBox').innerHTML = `<div style="display:flex;justify-content:space-between;"><span>${t('subtotal')}</span><span>${inr(tot.sub)}</span></div>${taxRows}
-    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin-top:4px;"><span>${t('total')}</span><span>${inr(tot.total)}</span></div>`;
+    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin-top:4px;"><span>${t('total')}</span><span>${inr(tot.sub + tot.taxLines.reduce((s,x)=>s+Math.round(x.amt),0))}</span></div>`;
 }
 function newInvoice(scroll){
   state.currentId = null; state.currentNumber = null;
