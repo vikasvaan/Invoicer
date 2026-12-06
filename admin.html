@@ -371,7 +371,7 @@ const CONFIG = {
   ADMIN_EMAIL: 'invoicer@admin.in'
 };
 let sb = null;
-try { if (window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY); } catch(e){ sb = null; }
+try { if (window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage } }); } catch(e){ sb = null; }
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -398,6 +398,19 @@ const cache = { profiles:[], ledger:[], invoices:[], payments:[], coupons:[], re
 
 function admErr(msg){ $('admErr').textContent = msg; }
 
+async function checkAdmin(user){
+  if((user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL) return true;
+  const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', user.id).maybeSingle();
+  return !!(prof && prof.is_admin);
+}
+async function enterAdmin(user){
+  adminUser = user;
+  $('adminLogin').classList.add('hidden');
+  $('adminPanel').classList.remove('hidden');
+  $('admLogoutBtn').classList.remove('hidden');
+  await loadAll();
+  renderAdmin();
+}
 async function adminSignIn(){
   const em = $('admEmail').value.trim().toLowerCase();
   const pw = $('admPass').value;
@@ -407,22 +420,12 @@ async function adminSignIn(){
   const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
   if(error || !data.user){ admErr('Sign-in failed — check your email and password.'); return; }
   const user = data.user;
-  let isAdmin = (user.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL;
-  if(!isAdmin){
-    const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', user.id).maybeSingle();
-    isAdmin = !!(prof && prof.is_admin);
-  }
-  if(!isAdmin){
+  if(!(await checkAdmin(user))){
     admErr('Not authorized — this page is for the VAAN Invoicer admin only.');
     await sb.auth.signOut().catch(()=>{});
     return;
   }
-  adminUser = user;
-  $('adminLogin').classList.add('hidden');
-  $('adminPanel').classList.remove('hidden');
-  $('admLogoutBtn').classList.remove('hidden');
-  await loadAll();
-  renderAdmin();
+  await enterAdmin(user);
 }
 async function adminSignOut(){
   if(sb) await sb.auth.signOut().catch(()=>{});
@@ -540,6 +543,16 @@ async function toggleCoupon(id, disable){
   if(error){ toast('Could not update coupon: ' + error.message); return; }
   toast(disable ? 'Coupon disabled.' : 'Coupon enabled.');
   await loadAll(); renderAdmin();
+}
+
+// Remembered login: if this phone already has a saved admin session, enter directly.
+if(sb){
+  sb.auth.getSession().then(async ({data})=>{
+    if(data && data.session && !adminUser && await checkAdmin(data.session.user)){ await enterAdmin(data.session.user); }
+  }).catch(()=>{});
+  sb.auth.onAuthStateChange(async (event, session)=>{
+    if(event==='SIGNED_IN' && session && session.user && !adminUser && await checkAdmin(session.user)){ await enterAdmin(session.user); }
+  });
 }
 </script>
 

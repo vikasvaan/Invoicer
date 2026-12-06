@@ -788,7 +788,7 @@ const CONFIG = {
   PRO_PRICE: 499, VOICE_LIMIT: 100
 };
 let sb = null;
-try { if (window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY); } catch(e){ sb = null; }
+try { if (window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage } }); } catch(e){ sb = null; }
 
 /* ---------------- i18n ---------------- */
 const I18N = {
@@ -1232,6 +1232,7 @@ function finishLogin(user){
   toast(t('welcome'));
 }
 function enterApp(){
+  if(state.user && $('appView').classList.contains('open')) return;
   $('landing').classList.add('hidden'); $('siteHeader').classList.add('hidden');
   $('appView').classList.add('open');
   $('chatFab').style.bottom = '86px';
@@ -1712,6 +1713,8 @@ $('invDate').value = new Date().toISOString().slice(0,10);
 addItem('',1,'');
 // Pick up an existing Supabase session (e.g. returning from Google OAuth).
 if(sb){ sb.auth.getSession().then(({data})=>{ if(data && data.session){ state.user=data.session.user; enterApp(); loadProfileFromCloud(); } }).catch(()=>{}); }
+// Remembered login: entering the app again when a saved session signs in (covers token refresh restores too).
+if(sb){ sb.auth.onAuthStateChange((event, session)=>{ if(event==='SIGNED_IN' && session && session.user && !state.user){ state.user = session.user; enterApp(); loadProfileFromCloud(); } }); }
 // Hero printer animation: plays once per session, then fades out (inline in the hero — no intro overlay, page loads directly).
 (function(){ const el=$('heroAnim'); if(!el) return;
   try{ if(sessionStorage.getItem('vaanHeroPlayed')){ el.remove(); return; } }catch(e){}
