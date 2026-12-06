@@ -1073,7 +1073,6 @@ function receiptHTML(o){
   const roundedTaxTotal = tot.taxLines.reduce((s,x)=>s+Math.round(x.amt),0);
   const displayTotal = tot.sub + roundedTaxTotal;
   const taxRows = tot.taxLines.map(x=>`<div class="rsub"><span>${esc(x.name)} ${x.rate}%</span><span>${inr(Math.round(x.amt))}</span></div>`).join('');
-  const wm = state.plan!=='pro' ? `<div class="wmark">Made with VAAN Invoicer · invoice.vaanconsultancy.in</div>` : '';
   const addr = [p.city, p.state, p.country].filter(Boolean).join(', ');
   const title = o.docType==='quotation' ? t('quotation') : (o.payStatus==='paid' ? t('payment_receipt') : t('invoice'));
   const svcName = (o.items.find(i=>i.name)||{}).name || '';
@@ -1115,8 +1114,7 @@ function receiptHTML(o){
       <div class="rsig">${signatureHTML()}<small>${t('for_sign')}</small><div style="font-size:11px;color:#5d6274;">${esc(p.business||'')}</div></div>
     </div>
     ${links.length?`<div class="rlinks">${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a>`).join('')}</div>`:''}
-    ${wm}
-    <div class="rfootbar"><div class="ty">— ${t('thank_you')} —</div><div class="nm">VAAN CONSULTANCY</div><div class="pw">Powered by VAAN — vaanconsultancy.in</div></div>
+    <div class="rfootbar"><div class="ty">— ${t('thank_you')} —</div><div class="nm">VAAN CONSULTANCY</div><div class="pw">Made with VAAN Invoicer</div></div>
   </div>`;
 }
 
