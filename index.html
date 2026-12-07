@@ -962,10 +962,11 @@ async function fnFetch(url, body, authToken){
 let profileSaveTimer = null;
 function profileToRow(){
   const p = state.profile;
+  const phDigits = (p.phone||'').replace(/\D/g,'');
   return {
     id: state.user.id,
     business_name: p.business || null,
-    phone: ((p.dial||'+91') + ' ' + (p.phone||'')).trim(),
+    phone: phDigits ? ((p.dial||'+91') + ' ' + (p.phone||'')).trim() : null,
     city: p.city || null,
     state: p.state || null,
     country: p.country || null,
@@ -982,8 +983,8 @@ function applyProfileRow(r){
   if(r.business_name!=null) p.business = r.business_name||'';
   if(r.phone!=null){
     const m = String(r.phone).match(/^(\+\d{1,4})\s+(.+)$/);
-    if(m && typeof COUNTRIES!=='undefined' && COUNTRIES.some(c=>c[2]===m[1])){ p.dial = m[1]; p.phone = m[2]; }
-    else p.phone = r.phone||'';
+    if(m && typeof COUNTRIES!=='undefined' && COUNTRIES.some(c=>c[2]===m[1])){ p.dial = m[1]; p.phone = /\d/.test(m[2]) ? m[2] : ''; }
+    else p.phone = /\d/.test(String(r.phone)) ? String(r.phone) : '';
   }
   if(r.city!=null) p.city = r.city||'';
   if(r.state!=null) p.state = r.state||'';
@@ -1011,15 +1012,26 @@ async function loadProfileFromCloud(){
   // 2) Cloud: Supabase is the source of truth (other devices, fresh login).
   try{
     const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).maybeSingle();
+    if(!error) profileLoaded = true; // cloud copy read — auto-save may now run
     if(error || !data) return;
     applyProfileRow(data);
     cacheProfileLocal();
     fillSettingsFromProfile(); refreshAppChrome(); syncPreview(); renderLinks(); renderTaxes();
+    queueProfileSave(); // heal: push any details this phone has that the cloud lacks
   }catch(e){/* offline or blocked — local details stay as-is */}
+}
+// True once the cloud profile has been read (or confirmed absent). Auto-save
+// must wait for this — otherwise the app boots with an empty profile and
+// saves that emptiness over the user's real details.
+let profileLoaded = false;
+function profileIsEmpty(){
+  const p = state.profile;
+  return !( (p.business||'') || (p.phone||'').replace(/\D/g,'') || (p.city||'') || (p.state||'') || (p.signer||'') || (p.logo||'') || (p.links||[]).some(l=>l&&(l.label||l.url)) );
 }
 function queueProfileSave(){
   if(!sb || !state.user) return;
   cacheProfileLocal(); // instant on this phone, even if the cloud save is still waiting
+  if(!profileLoaded || profileIsEmpty()) return; // never wipe the cloud row with an empty profile
   clearTimeout(profileSaveTimer);
   profileSaveTimer = setTimeout(async ()=>{
     try{
@@ -1032,6 +1044,7 @@ function queueProfileSave(){
 // (no waiting for the auto-save delay) and tells the user if it worked.
 async function saveProfileNow(){
   if(!sb || !state.user){ toast('Please sign in first.'); return; }
+  if(profileIsEmpty()){ toast('Nothing to save yet — add your business name first.'); return; }
   clearTimeout(profileSaveTimer);
   try{
     const { error } = await sb.from('profiles').upsert(profileToRow(), { onConflict:'id' });
@@ -1077,7 +1090,7 @@ function loadProfileLocal(){
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden && profileSaveTimer){
     clearTimeout(profileSaveTimer); profileSaveTimer = null;
-    if(sb && state.user){ sb.from('profiles').upsert(profileToRow(), { onConflict:'id' }).catch(()=>{}); }
+    if(sb && state.user && profileLoaded && !profileIsEmpty()){ sb.from('profiles').upsert(profileToRow(), { onConflict:'id' }).catch(()=>{}); }
   }
 });
 
