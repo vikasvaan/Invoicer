@@ -1013,12 +1013,14 @@ async function loadProfileFromCloud(){
   try{
     const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).maybeSingle();
     if(!error) profileLoaded = true; // cloud copy read — auto-save may now run
-    if(error || !data) return;
-    applyProfileRow(data);
-    cacheProfileLocal();
-    fillSettingsFromProfile(); refreshAppChrome(); syncPreview(); renderLinks(); renderTaxes();
-    queueProfileSave(); // heal: push any details this phone has that the cloud lacks
+    if(!error && data){
+      applyProfileRow(data);
+      cacheProfileLocal();
+      fillSettingsFromProfile(); refreshAppChrome(); syncPreview(); renderLinks(); renderTaxes();
+      queueProfileSave(); // heal: push any details this phone has that the cloud lacks
+    }
   }catch(e){/* offline or blocked — local details stay as-is */}
+  loadInvoicesFromCloud();
 }
 // True once the cloud profile has been read (or confirmed absent). Auto-save
 // must wait for this — otherwise the app boots with an empty profile and
@@ -1442,19 +1444,60 @@ function recordExport(){
   if(!rec){
     state.invSeq++;
     state.currentNumber = 'INV-' + String(state.invSeq).padStart(4,'0');
-    rec = { id:'u'+Date.now(), number: state.currentNumber, customer: inv.customer||'Customer', mobile: inv.mobile,
+    rec = { id:(window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'u'+Date.now()), number: state.currentNumber, customer: inv.customer||'Customer', mobile: inv.mobile,
       total: tot.total, status: inv.payStatus, txn: inv.txn, date: inv.date, due: inv.due, exported:false,
-      docType: inv.docType, amount_words: amountInWords(tot.total),
+      docType: inv.docType, items: inv.items, amount_words: amountInWords(tot.total),
       // Frozen tax snapshot: later settings changes never alter this invoice.
       tax_snapshot: { taxesOn: state.taxesOn, taxes: JSON.parse(JSON.stringify(state.taxes)), taxLines: tot.taxLines, ownerLines: tot.ownerLines, ownerAmt: tot.ownerAmt, sub: tot.sub, total: tot.total, computedAt: new Date().toISOString() } };
     state.invoices.unshift(rec); state.currentId = rec.id;
   }
-  rec.total = tot.total; rec.status = inv.payStatus; rec.due = inv.due; rec.mobile = inv.mobile; rec.customer = inv.customer||rec.customer;
+  rec.total = tot.total; rec.status = inv.payStatus; rec.due = inv.due; rec.mobile = inv.mobile; rec.customer = inv.customer||rec.customer; rec.items = inv.items; rec.date = inv.date; rec.txn = inv.txn; rec.docType = inv.docType;
   if(!rec.exported){
     rec.exported = true;
     if(state.plan!=='pro'){ state.credits--; toast(t('credit_used')); }
   } else toast(t('export_free'));
+  saveInvoiceToCloud(rec);
   refreshAppChrome(); syncPreview();
+}
+/* Invoices live in Supabase under the user's id — the dashboard survives
+   refreshes and other phones. Best-effort: the local copy always works. */
+async function saveInvoiceToCloud(rec){
+  if(!sb || !state.user || !rec) return;
+  try{
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rec.id||'')) rec.id = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : rec.id);
+    const { error } = await sb.from('invoices').upsert({
+      id: rec.id, user_id: state.user.id, invoice_number: rec.number, doc_type: rec.docType||'invoice',
+      client_name: rec.customer||'Customer', client_phone: rec.mobile||null, total: rec.total||0,
+      status: rec.status||'paid', due_date: rec.due||null, transaction_type: rec.txn||null,
+      tax_snapshot: rec.tax_snapshot||null,
+      invoice_data: { items: rec.items||[], amount_words: rec.amount_words||'', date: rec.date||null }
+    }, { onConflict:'id' });
+    if(error) console.warn('invoice cloud save failed', error.message);
+  }catch(e){}
+}
+async function loadInvoicesFromCloud(){
+  if(!sb || !state.user) return;
+  try{
+    const { data, error } = await sb.from('invoices').select('*').eq('user_id', state.user.id).order('created_at', { ascending:false }).limit(200);
+    if(error || !data) return;
+    const cloud = data.map(r=>({
+      id: r.id, number: r.invoice_number, customer: r.client_name||'Customer', mobile: r.client_phone||'',
+      total: Number(r.total)||0, status: r.status, txn: r.transaction_type||'UPI',
+      date: (r.invoice_data && r.invoice_data.date) || (r.created_at||'').slice(0,10),
+      due: r.due_date||null, exported: true, docType: r.doc_type||'invoice',
+      amount_words: (r.invoice_data && r.invoice_data.amount_words) || '',
+      items: (r.invoice_data && r.invoice_data.items) || [],
+      tax_snapshot: r.tax_snapshot||null
+    }));
+    // Keep any local invoices that never reached the cloud (e.g. offline).
+    state.invoices.forEach(l=>{ if(!cloud.some(c=>c.id===l.id)) cloud.unshift(l); });
+    state.invoices = cloud;
+    let maxSeq = 0;
+    state.invoices.forEach(i=>{ const m = /(\d+)\s*$/.exec(i.number||''); if(m) maxSeq = Math.max(maxSeq, parseInt(m[1],10)); });
+    state.invSeq = Math.max(state.invSeq||0, maxSeq);
+    state.currentId = null;
+    renderDashboard(); refreshAppChrome();
+  }catch(e){}
 }
 async function renderExportCanvas(){
   const inv = currentInvoice();
@@ -1619,7 +1662,7 @@ function nudge(id){
   window.open('https://wa.me/' + (num.length===10?'91'+num:num) + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function markPaid(id){
-  const i = state.invoices.find(x=>x.id===id); if(i){ i.status='paid'; i.due=null; toast(t('saved')); renderDashboard(); }
+  const i = state.invoices.find(x=>x.id===id); if(i){ i.status='paid'; i.due=null; saveInvoiceToCloud(i); toast(t('saved')); renderDashboard(); }
 }
 
 /* ---------------- Settings ---------------- */
