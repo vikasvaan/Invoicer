@@ -1657,12 +1657,19 @@ function showProCheckout(){
   $('payActions').innerHTML = `<button class="btn btn-ghost btn-block" onclick="closeModal('payModal')">${t('close')}</button>`;
   openModal('payModal');
 }
+function couponErrMsg(res){
+  if(res && res.reason==='not_found') return 'Invalid coupon code.';
+  if(res && res.reason==='expired') return 'This coupon has expired.';
+  if(res && res.reason==='exhausted') return 'This coupon has been fully used.';
+  if(res && res.message) return res.message;
+  return 'We could not verify that coupon right now.';
+}
 async function applyProCoupon(){
   const code = ($('payCouponCode').value||'').trim().toUpperCase();
   const msg = $('payCouponMsg'); if(!code){ if(msg) msg.textContent='Enter a coupon code.'; return; }
   let res=null; try{ res = await fnFetch(CONFIG.FN.validateCoupon, { code, user_id: state.user.id }); }catch(e){ res=null; }
-  if(!res || !res.valid){ if(msg) msg.textContent = (res && res.message) || 'We could not verify that coupon right now.'; return; }
-  state.appliedCoupon = { code, percent: res.percent||0, credits: res.credits||0 };
+  if(!res || !res.valid){ if(msg) msg.textContent = couponErrMsg(res); return; }
+  state.appliedCoupon = { code, percent: (res.discount_percent ?? res.percent ?? 0), credits: (res.free_credits ?? res.credits ?? 0) };
   renderPlanBox(); showProCheckout();
 }
 async function confirmProCheckout(){
@@ -1675,9 +1682,9 @@ async function confirmProCheckout(){
     $('payBody').textContent = 'Applying coupon ' + c.code + '…';
     $('payActions').innerHTML = '';
     let res=null; try{ res = await fnFetch(CONFIG.FN.applyCoupon, { code:c.code, user_id:state.user.id, purpose:'pro_monthly', redeem:true }, token); }catch(e){ res=null; }
-    if(res && res.ok && res.granted==='pro'){
+    if(res && (res.applied || res.ok) && (res.pro_granted || res.granted==='pro')){
       state.plan='pro'; state.proExpires = new Date(Date.now()+30*86400000).toISOString().slice(0,10); state.appliedCoupon=null;
-      if(res.credits>0) state.credits += res.credits;
+      const gc = res.credits_granted ?? res.credits ?? 0; if(gc>0) state.credits += gc;
       closeModal('payModal'); refreshAppChrome(); renderPlanBox();
       toast('Welcome to Pro — coupon ' + c.code + ' applied, no payment needed.');
     } else {
@@ -1700,7 +1707,7 @@ async function confirmProCheckout(){
     const paid = !!(result && (result.paymentDetails || result.orderId) && !result.error);
     if(paid){
       state.plan='pro'; state.proExpires = new Date(Date.now()+30*86400000).toISOString().slice(0,10);
-      if(c){ try{ const r2 = await fnFetch(CONFIG.FN.applyCoupon, { code:c.code, user_id:state.user.id, purpose:'pro_monthly', redeem:true }, token); if(r2 && r2.credits>0) state.credits += r2.credits; }catch(e){} state.appliedCoupon=null; }
+      if(c){ try{ const r2 = await fnFetch(CONFIG.FN.applyCoupon, { code:c.code, user_id:state.user.id, purpose:'pro_monthly', redeem:true }, token); if(r2 && (r2.applied || r2.ok) && (r2.credits_granted ?? r2.credits ?? 0)>0) state.credits += (r2.credits_granted ?? r2.credits ?? 0); }catch(e){} state.appliedCoupon=null; }
       closeModal('payModal'); refreshAppChrome(); renderPlanBox();
       toast('Payment successful — welcome to Pro!');
       return;
@@ -1749,17 +1756,18 @@ async function applyCoupon(){
   let res = null;
   try{ res = await fnFetch(CONFIG.FN.validateCoupon, { code, user_id: state.user.id }); }catch(e){ res = null; }
   if(!res){ toast('We could not verify that coupon right now. Please check your connection and try again.'); return; }
-  if(!res.valid){ toast(res.message || 'Coupon could not be applied.'); return; }
-  const percent = res.percent||0, credits = res.credits||0;
+  if(!res.valid){ toast(couponErrMsg(res)); return; }
+  const percent = res.discount_percent ?? res.percent ?? 0, credits = res.free_credits ?? res.credits ?? 0;
   if(percent>0){
     // % discount — held for the next checkout (Pro upgrade applies it, then redeems it).
     state.appliedCoupon = { code, percent, credits };
     toast('Coupon applied — ' + percent + '% off your next checkout.' + (credits>0 ? ' +' + credits + ' free credits on redemption.' : ''));
   } else if(credits>0){
     // Free-credits coupon — redeem it now on the server so it counts as used.
-    let r2=null; try{ r2 = await fnFetch(CONFIG.FN.applyCoupon, { code, user_id: state.user.id, purpose:'starter_recharge', redeem:true }); }catch(e){ r2=null; }
-    if(r2 && r2.ok){ state.credits += credits; toast('Coupon applied — ' + credits + ' free credits added.'); }
-    else { toast((r2 && r2.message) || 'Coupon could not be applied.'); return; }
+    let token=null; try{ const s=await sb.auth.getSession(); token=s&&s.data&&s.data.session?s.data.session.access_token:null; }catch(e){}
+    let r2=null; try{ r2 = await fnFetch(CONFIG.FN.applyCoupon, { code, user_id: state.user.id, purpose:'starter_recharge', redeem:true }, token); }catch(e){ r2=null; }
+    if(r2 && (r2.applied || r2.ok)){ state.credits += (r2.credits_granted ?? credits); toast('Coupon applied — ' + credits + ' free credits added.'); }
+    else { toast(couponErrMsg(r2)); return; }
   } else {
     state.appliedCoupon = { code, percent:0, credits:0 };
     toast('Coupon applied.');
