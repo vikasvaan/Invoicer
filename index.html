@@ -1001,15 +1001,20 @@ function applyProfileRow(r){
 }
 async function loadProfileFromCloud(){
   if(!sb || !state.user) return;
+  // 1) Instant: details saved on this phone (local storage, same account).
+  if(loadProfileLocal()){ fillSettingsFromProfile(); refreshAppChrome(); syncPreview(); renderLinks(); renderTaxes(); }
+  // 2) Cloud: Supabase is the source of truth (other devices, fresh login).
   try{
     const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).maybeSingle();
     if(error || !data) return;
     applyProfileRow(data);
+    cacheProfileLocal();
     fillSettingsFromProfile(); refreshAppChrome(); syncPreview(); renderLinks(); renderTaxes();
   }catch(e){/* offline or blocked — local details stay as-is */}
 }
 function queueProfileSave(){
   if(!sb || !state.user) return;
+  cacheProfileLocal(); // instant on this phone, even if the cloud save is still waiting
   clearTimeout(profileSaveTimer);
   profileSaveTimer = setTimeout(async ()=>{
     try{
@@ -1026,10 +1031,42 @@ async function saveProfileNow(){
   try{
     const { error } = await sb.from('profiles').upsert(profileToRow(), { onConflict:'id' });
     if(error) throw error;
+    cacheProfileLocal();
     toast(t('details_saved'));
   }catch(e){
     toast('Could not save details: ' + (e && e.message ? e.message : 'please try again.'));
   }
+}
+// Local-storage copy of the business details, per account (same phone).
+// Loads instantly on the next login, before the cloud copy arrives; the
+// cloud copy (Supabase) stays the source of truth across devices. The
+// plan is deliberately NOT cached here — it always comes from the server.
+function cacheProfileLocal(){
+  try{
+    if(!state.user) return;
+    const key = 'vaan_profile_' + state.user.id;
+    const data = { profile: state.profile, taxesOn: state.taxesOn, taxes: state.taxes, lang: state.lang };
+    try{ localStorage.setItem(key, JSON.stringify(data)); }
+    catch(e){
+      const slim = JSON.parse(JSON.stringify(data)); slim.profile = Object.assign({}, slim.profile, { logo: null });
+      try{ localStorage.setItem(key, JSON.stringify(slim)); }catch(e2){}
+    }
+  }catch(e){}
+}
+function loadProfileLocal(){
+  try{
+    if(!state.user) return false;
+    const raw = localStorage.getItem('vaan_profile_' + state.user.id); if(!raw) return false;
+    const d = JSON.parse(raw); if(!d || !d.profile) return false;
+    const p = d.profile;
+    applyProfileRow({
+      business_name: p.business, phone: ((p.dial||'') + ' ' + (p.phone||'')).trim(),
+      city: p.city, state: p.state, country: p.country, signing_authority: p.signer,
+      logo_url: p.logo, custom_links: p.links,
+      tax_settings: { taxesOn: d.taxesOn, taxes: d.taxes }, preferred_language: d.lang
+    });
+    return true;
+  }catch(e){ return false; }
 }
 // If the tab is hidden/closed with a save still waiting, flush it now.
 document.addEventListener('visibilitychange', ()=>{
