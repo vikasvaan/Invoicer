@@ -181,7 +181,7 @@ footer.site .powered{font-size:13px;color:#8f97bb;border-top:1px solid #26336b;p
 .ov-actions{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap;}
 
 /* ---------- Receipt card ---------- */
-.receipt{background:#fffdf7;color:#20222c;border-radius:10px;border:1px solid #ddd5bd;box-shadow:0 14px 34px rgba(10,17,40,.18);
+.receipt{background:#fbf7ea;color:#20222c;border-radius:10px;border:1px solid #ddd5bd;box-shadow:0 14px 34px rgba(10,17,40,.18);
   padding:22px 20px 18px;position:relative;font-size:13.5px;overflow:hidden;}
 .receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:8px;
   background:radial-gradient(circle at 8px -2px, transparent 7px, #fffdf7 7.5px);}
@@ -196,13 +196,18 @@ footer.site .powered{font-size:13px;color:#8f97bb;border-top:1px solid #26336b;p
 .receipt th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#5d6274;border-bottom:1px solid #ddd5bd;padding:5px 4px;text-align:left;}
 .receipt td{padding:5px 4px;border-bottom:1px dashed #e7e0c9;vertical-align:top;}
 .receipt .num{text-align:right;font-variant-numeric:tabular-nums;}
-.receipt .rtotal{display:flex;justify-content:space-between;font-weight:800;font-size:15.5px;border-top:2px solid #0A1128;padding-top:8px;margin-top:8px;}
-.receipt .rsub{display:flex;justify-content:space-between;color:#454a5c;font-size:12.8px;margin-top:3px;}
-.receipt .rbox{border:1.5px solid #0A1128;border-radius:8px;padding:10px 12px 12px;margin-top:10px;position:relative;}
+.receipt .rtotal{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15.5px;background:#0A1128;color:#f5edd3;padding:11px 12px;margin-top:8px;}
+.receipt .rtotal span:last-child{color:#D4AF37;font-size:16.5px;}
+.receipt .rsub{display:flex;justify-content:space-between;color:#454a5c;font-size:12.8px;margin-top:3px;padding:6px 12px 0;}
+.receipt .rbox{border:1.5px solid #0A1128;border-radius:10px;margin-top:10px;position:relative;overflow:hidden;background:#fffdf7;}
 .receipt .rbox table{margin-top:0;}
-.receipt .rbox th{border-bottom:1.5px solid #0A1128;}
-.receipt .rbox td{border-bottom:1px solid #ddd5bd;}
-.receipt .rbox .rsub{border-top:1px solid #e7e0c9;padding-top:5px;}
+.receipt .rbox th{background:#0A1128;color:#D4AF37;border-bottom:none;padding:10px 12px;font-size:11px;letter-spacing:.12em;}
+.receipt .rbox th:nth-child(1){width:56%;}
+.receipt .rbox th:nth-child(2),.receipt .rbox td:nth-child(2){text-align:center;}
+.receipt .rbox th:nth-child(3){width:28%;}
+.receipt .rbox td{border-bottom:1px solid #e7e0c9;padding:8px 12px;}
+.receipt .rbox td:last-child{font-weight:700;}
+.receipt .rbox .rsub{border-top:1px solid #e7e0c9;padding:6px 12px 0;}
 .receipt .rfoot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;gap:10px;}
 .receipt .rsig{text-align:center;min-width:110px;}
 .receipt .rsig .sigline{font-size:24px;color:#0A1128;line-height:1.1;min-height:28px;}
@@ -219,7 +224,7 @@ footer.site .powered{font-size:13px;color:#8f97bb;border-top:1px solid #26336b;p
 .receipt .pill-navy{background:#0A1128;color:#f5edd3;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;font-size:12.5px;padding:8px 16px;border-radius:999px;}
 .receipt .pill-red{background:#c62f3b;color:#fff;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;font-size:12.5px;padding:8px 16px;border-radius:999px;}
 .receipt .rwords{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14.5px;color:#454a5c;text-align:center;margin-top:8px;position:relative;}
-.receipt .rsvc{margin-top:12px;background:#fff;border:1px solid #e7e0c9;border-radius:10px;padding:12px 14px;text-align:left;position:relative;}
+.receipt .rsvc{margin-top:12px;background:#fff;border:1.5px solid #d8c88a;border-radius:10px;padding:12px 14px;text-align:left;position:relative;}
 .receipt .rsvc h4{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.14em;color:#0A1128;margin:0 0 8px;}
 .receipt .rsvc ul{margin:0;padding:0;list-style:none;font-size:13px;color:#454a5c;}
 .receipt .rsvc li{margin:4px 0;} .receipt .rsvc li b{color:#20222c;}
