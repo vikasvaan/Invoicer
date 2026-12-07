@@ -645,6 +645,10 @@ canvas#revChart{max-height:260px;}
         <div class="field"><label data-i18n="country">Country</label><input id="setCountry" oninput="profileField('country',this.value)" /></div>
       </div>
       <div class="field"><label data-i18n="signer">Signing authority</label><input id="setSigner" oninput="profileField('signer',this.value)" /></div>
+      <button class="btn btn-gold btn-block" style="margin-top:14px;" onclick="saveProfileNow()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span data-i18n="save_details">Save details</span>
+      </button>
     </div>
 
     <div class="card" style="margin-top:16px;">
@@ -813,7 +817,7 @@ invoice:'Invoice',quotation:'Quotation',voice_h:'Voice AI',voice_p:'Speak in Eng
 cust_name:'Customer name',cust_mobile:'Mobile',date:'Date',items:'Items',add_item:'+ Add item',pay_status:'Payment status',paid:'Paid',to_be_paid:'To Be Paid',due_date:'Due date (optional)',txn_type:'Transaction type',others:'Others',
 save_photo:'Save Photo',save_photo_s:'PNG of this bill',dl_pdf:'Download PDF',dl_pdf_s:'A4, ready to share',send_wa:'Send on WhatsApp',send_wa_s:'Pre-filled message',print:'Print',print_s:'Wired / Bluetooth printer',new_invoice:'+ New invoice',
 dash_lock_h:'Dashboard is a Pro feature',dash_lock_p:'See 30-day sales, chase pending payments and track revenue growth.',upgrade_pro:'Upgrade to Pro — ₹499/mo',
-profile:'Business profile',update_logo:'Update logo',logo_hint:'Auto-compressed. White backgrounds are removed where possible.',biz_name:'Business name',phone:'Mobile',city:'City',state_lbl:'State',country:'Country',signer:'Signing authority',
+profile:'Business profile',update_logo:'Update logo',logo_hint:'Auto-compressed. White backgrounds are removed where possible.',biz_name:'Business name',phone:'Mobile',city:'City',state_lbl:'State',country:'Country',signer:'Signing authority',save_details:'Save details',details_saved:'Details saved.',
 tax_engine:'Tax engine',tax_p:'Client-side taxes print on the invoice. Owner-side taxes stay hidden and are tracked on your dashboard.',add:'Add',add_tax:'+ Custom tax',
 signature:'Signature',sig_type:'Type',sig_draw:'Draw',sig_upload:'Upload',clear:'Clear',use_signature:'Use this signature',upload_sig:'Upload signature image',
 plan_credits:'Plan & credits',buy_amount:'Buy credits — ₹1 = 1 credit, never expires',pay_cashfree:'Pay with Cashfree',coupon:'Have a coupon?',apply:'Apply',coupon_hint:'Coupons are validated securely on the server.',language:'Language',
@@ -842,7 +846,7 @@ invoice:'इनवॉइस',quotation:'कोटेशन',voice_h:'वॉइ�
 cust_name:'ग्राहक का नाम',cust_mobile:'मोबाइल',date:'तारीख़',items:'आइटम',add_item:'+ आइटम जोड़ें',pay_status:'भुगतान स्थिति',paid:'भुगतान हो गया',to_be_paid:'भुगतान बाकी',due_date:'देय तिथि (वैकल्पिक)',txn_type:'लेन-देन का प्रकार',others:'अन्य',
 save_photo:'फ़ोटो सेव करें',save_photo_s:'इस बिल का PNG',dl_pdf:'PDF डाउनलोड',dl_pdf_s:'A4, शेयर के लिए तैयार',send_wa:'WhatsApp पर भेजें',send_wa_s:'पहले से भरा संदेश',print:'प्रिंट',print_s:'वायर्ड / ब्लूटूथ प्रिंटर',new_invoice:'+ नया इनवॉइस',
 dash_lock_h:'डैशबोर्ड Pro फ़ीचर है',dash_lock_p:'30-दिन की बिक्री देखें, बकाया भुगतान का पीछा करें और राजस्व वृद्धि ट्रैक करें।',upgrade_pro:'Pro में अपग्रेड करें — ₹499/महीना',
-profile:'व्यवसाय प्रोफ़ाइल',update_logo:'लोगो बदलें',logo_hint:'ऑटो-कंप्रेस होता है। संभव होने पर सफ़ेद बैकग्राउंड हटाया जाता है।',biz_name:'व्यवसाय का नाम',phone:'मोबाइल',city:'शहर',state_lbl:'राज्य',country:'देश',signer:'हस्ताक्षर अधिकारी',
+profile:'व्यवसाय प्रोफ़ाइल',update_logo:'लोगो बदलें',logo_hint:'ऑटो-कंप्रेस होता है। संभव होने पर सफ़ेद बैकग्राउंड हटाया जाता है।',biz_name:'व्यवसाय का नाम',phone:'मोबाइल',city:'शहर',state_lbl:'राज्य',country:'देश',signer:'हस्ताक्षर अधिकारी',save_details:'Details save karein',details_saved:'Details save ho gaye.',
 tax_engine:'टैक्स इंजन',tax_p:'क्लाइंट-साइड टैक्स इनवॉइस पर छपते हैं। ओनर-साइड टैक्स छिपे रहते हैं और डैशबोर्ड पर ट्रैक होते हैं।',add:'जोड़ें',add_tax:'+ कस्टम टैक्स',
 signature:'हस्ताक्षर',sig_type:'टाइप',sig_draw:'बनाएँ',sig_upload:'अपलोड',clear:'साफ़ करें',use_signature:'यह हस्ताक्षर उपयोग करें',upload_sig:'हस्ताक्षर छवि अपलोड करें',
 plan_credits:'प्लान और क्रेडिट',buy_amount:'क्रेडिट खरीदें — ₹1 = 1 क्रेडिट, कभी एक्सपायर नहीं',pay_cashfree:'Cashfree से भुगतान करें',coupon:'कूपन है?',apply:'लागू करें',coupon_hint:'कूपन सर्वर पर सुरक्षित रूप से सत्यापित होते हैं।',language:'भाषा',
@@ -871,7 +875,7 @@ invoice:'Fattura',quotation:'Preventivo',voice_h:'Voice AI',voice_p:'Parla in in
 cust_name:'Nome cliente',cust_mobile:'Cellulare',date:'Data',items:'Articoli',add_item:'+ Aggiungi articolo',pay_status:'Stato pagamento',paid:'Pagato',to_be_paid:'Da pagare',due_date:'Scadenza (facoltativa)',txn_type:'Tipo di transazione',others:'Altro',
 save_photo:'Salva foto',save_photo_s:'PNG di questa fattura',dl_pdf:'Scarica PDF',dl_pdf_s:'A4, pronto da condividere',send_wa:'Invia su WhatsApp',send_wa_s:'Messaggio precompilato',print:'Stampa',print_s:'Stampante cablata / Bluetooth',new_invoice:'+ Nuova fattura',
 dash_lock_h:'La dashboard è una funzione Pro',dash_lock_p:'Vedi le vendite degli ultimi 30 giorni, sollecita i pagamenti pendenti e monitora la crescita.',upgrade_pro:'Passa a Pro — ₹499/mese',
-profile:'Profilo attività',update_logo:'Aggiorna logo',logo_hint:'Compressione automatica. Gli sfondi bianchi vengono rimossi quando possibile.',biz_name:'Nome attività',phone:'Cellulare',city:'Città',state_lbl:'Provincia/Stato',country:'Paese',signer:'Firmatario autorizzato',
+profile:'Profilo attività',update_logo:'Aggiorna logo',logo_hint:'Compressione automatica. Gli sfondi bianchi vengono rimossi quando possibile.',biz_name:'Nome attività',phone:'Cellulare',city:'Città',state_lbl:'Provincia/Stato',country:'Paese',signer:'Firmatario autorizzato',save_details:'Salva dettagli',details_saved:'Dettagli salvati.',
 tax_engine:'Motore tasse',tax_p:'Le tasse lato cliente vengono stampate sulla fattura. Quelle lato titolare restano nascoste e monitorate nella dashboard.',add:'Aggiungi',add_tax:'+ Tassa personalizzata',
 signature:'Firma',sig_type:'Scrivi',sig_draw:'Disegna',sig_upload:'Carica',clear:'Cancella',use_signature:'Usa questa firma',upload_sig:'Carica immagine firma',
 plan_credits:'Piano e crediti',buy_amount:'Compra crediti — ₹1 = 1 credito, senza scadenza',pay_cashfree:'Paga con Cashfree',coupon:'Hai un coupon?',apply:'Applica',coupon_hint:'I coupon vengono convalidati in modo sicuro sul server.',language:'Lingua',
@@ -1014,6 +1018,26 @@ function queueProfileSave(){
     }catch(e){/* offline — retries on the next change */}
   }, 800);
 }
+// Explicit save from the Settings "Save details" button — saves right now
+// (no waiting for the auto-save delay) and tells the user if it worked.
+async function saveProfileNow(){
+  if(!sb || !state.user){ toast('Please sign in first.'); return; }
+  clearTimeout(profileSaveTimer);
+  try{
+    const { error } = await sb.from('profiles').upsert(profileToRow(), { onConflict:'id' });
+    if(error) throw error;
+    toast(t('details_saved'));
+  }catch(e){
+    toast('Could not save details: ' + (e && e.message ? e.message : 'please try again.'));
+  }
+}
+// If the tab is hidden/closed with a save still waiting, flush it now.
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden && profileSaveTimer){
+    clearTimeout(profileSaveTimer); profileSaveTimer = null;
+    if(sb && state.user){ sb.from('profiles').upsert(profileToRow(), { onConflict:'id' }).catch(()=>{}); }
+  }
+});
 
 /* ---------------- Marquee ---------------- */
 const BENEFITS = [
