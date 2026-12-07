@@ -593,7 +593,9 @@ canvas#revChart{max-height:260px;}
       <div id="appPreview"></div>
     </div>
 
-    <div class="actions-grid">
+    <button class="btn btn-gold btn-block" id="saveInvoiceBtn" onclick="saveInvoice()" style="margin-top:6px;"><span data-i18n="save_invoice">Save invoice</span></button>
+    <p class="hint" id="saveInvoiceHint" data-i18n="save_invoice_s" style="text-align:center;margin:6px 0 0;">Save first — then photo, PDF, WhatsApp &amp; print unlock</p>
+    <div class="actions-grid hidden" id="exportActions">
       <div class="action-box" onclick="exportInvoice('photo')" role="button" tabindex="0">
         <span class="ai-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="2" stroke="#D4AF37" stroke-width="2"/><circle cx="12" cy="13" r="3.4" stroke="#D4AF37" stroke-width="2"/><path d="M8 6l1.2-2h5.6L16 6" stroke="#D4AF37" stroke-width="2"/></svg></span>
         <b data-i18n="save_photo">Save Photo</b><span data-i18n="save_photo_s">PNG of this bill</span>
@@ -820,7 +822,7 @@ builder_h:'Create Your Template',back:'Back',skip:'Skip',next:'Next',save_finish
 login_h:'Welcome to VAAN Invoicer',login_p:'Sign in to save your template, sync your invoices and use your credits on any device.',google_btn:'Continue with Google',or_email:'or with email',email:'Email',password:'Password',
 invoice:'Invoice',quotation:'Quotation',voice_h:'Voice AI',voice_p:'Speak in English or Hinglish — we fill the bill for you. Pro feature.',voice_type:'Or type the sentence',fill:'Fill',
 cust_name:'Customer name',cust_mobile:'Mobile',date:'Date',items:'Items',add_item:'+ Add item',pay_status:'Payment status',paid:'Paid',to_be_paid:'To Be Paid',due_date:'Due date (optional)',txn_type:'Transaction type',others:'Others',
-save_photo:'Save Photo',save_photo_s:'PNG of this bill',dl_pdf:'Download PDF',dl_pdf_s:'A4, ready to share',send_wa:'Send on WhatsApp',send_wa_s:'Pre-filled message',print:'Print',print_s:'Wired / Bluetooth printer',new_invoice:'+ New invoice',
+save_photo:'Save Photo',save_photo_s:'PNG of this bill',dl_pdf:'Download PDF',dl_pdf_s:'A4, ready to share',send_wa:'Send on WhatsApp',send_wa_s:'Pre-filled message',print:'Print',print_s:'Wired / Bluetooth printer',new_invoice:'+ New invoice',save_invoice:'Save invoice',save_invoice_s:'Save first — then photo, PDF, WhatsApp & print unlock',out_of_credits_h:'Out of credits',out_of_credits_p:'Upgrade now to keep using VAAN Invoicer.',get_pro_now:'Get Pro — ₹499/month',buy_credit_1:'Buy 1 credit — ₹1',
 dash_lock_h:'Dashboard is a Pro feature',dash_lock_p:'See 30-day sales, chase pending payments and track revenue growth.',upgrade_pro:'Upgrade to Pro — ₹499/mo',
 profile:'Business profile',update_logo:'Update logo',logo_hint:'Auto-compressed. White backgrounds are removed where possible.',biz_name:'Business name',phone:'Mobile',city:'City',state_lbl:'State',country:'Country',signer:'Signing authority',save_details:'Save details',details_saved:'Details saved.',
 tax_engine:'Tax engine',tax_p:'Client-side taxes print on the invoice. Owner-side taxes stay hidden and are tracked on your dashboard.',add:'Add',add_tax:'+ Custom tax',
@@ -849,7 +851,7 @@ builder_h:'अपना टेम्पलेट बनाएँ',back:'पी�
 login_h:'VAAN Invoicer में आपका स्वागत है',login_p:'अपना टेम्पलेट सेव करने, इनवॉइस सिंक करने और किसी भी डिवाइस पर क्रेडिट उपयोग करने के लिए साइन इन करें।',google_btn:'Google से जारी रखें',or_email:'या ईमेल से',email:'ईमेल',password:'पासवर्ड',
 invoice:'इनवॉइस',quotation:'कोटेशन',voice_h:'वॉइस AI',voice_p:'अंग्रेज़ी या हिंग्लिश में बोलें — हम बिल भर देंगे। Pro फ़ीचर।',voice_type:'या वाक्य टाइप करें',fill:'भरें',
 cust_name:'ग्राहक का नाम',cust_mobile:'मोबाइल',date:'तारीख़',items:'आइटम',add_item:'+ आइटम जोड़ें',pay_status:'भुगतान स्थिति',paid:'भुगतान हो गया',to_be_paid:'भुगतान बाकी',due_date:'देय तिथि (वैकल्पिक)',txn_type:'लेन-देन का प्रकार',others:'अन्य',
-save_photo:'फ़ोटो सेव करें',save_photo_s:'इस बिल का PNG',dl_pdf:'PDF डाउनलोड',dl_pdf_s:'A4, शेयर के लिए तैयार',send_wa:'WhatsApp पर भेजें',send_wa_s:'पहले से भरा संदेश',print:'प्रिंट',print_s:'वायर्ड / ब्लूटूथ प्रिंटर',new_invoice:'+ नया इनवॉइस',
+save_photo:'फ़ोटो सेव करें',save_photo_s:'इस बिल का PNG',dl_pdf:'PDF डाउनलोड',dl_pdf_s:'A4, शेयर के लिए तैयार',send_wa:'WhatsApp पर भेजें',send_wa_s:'पहले से भरा संदेश',print:'प्रिंट',print_s:'वायर्ड / ब्लूटूथ प्रिंटर',new_invoice:'+ नया इनवॉइस',save_invoice:'Invoice save karein',save_invoice_s:'Pehle save karein — phir photo, PDF, WhatsApp aur print khulenge',out_of_credits_h:'Credit khatam',out_of_credits_p:'VAAN Invoicer use karte rehne ke liye abhi upgrade karein.',get_pro_now:'Pro lein — ₹499/mahina',buy_credit_1:'1 credit khareedein — ₹1',
 dash_lock_h:'डैशबोर्ड Pro फ़ीचर है',dash_lock_p:'30-दिन की बिक्री देखें, बकाया भुगतान का पीछा करें और राजस्व वृद्धि ट्रैक करें।',upgrade_pro:'Pro में अपग्रेड करें — ₹499/महीना',
 profile:'व्यवसाय प्रोफ़ाइल',update_logo:'लोगो बदलें',logo_hint:'ऑटो-कंप्रेस होता है। संभव होने पर सफ़ेद बैकग्राउंड हटाया जाता है।',biz_name:'व्यवसाय का नाम',phone:'मोबाइल',city:'शहर',state_lbl:'राज्य',country:'देश',signer:'हस्ताक्षर अधिकारी',save_details:'Details save karein',details_saved:'Details save ho gaye.',
 tax_engine:'टैक्स इंजन',tax_p:'क्लाइंट-साइड टैक्स इनवॉइस पर छपते हैं। ओनर-साइड टैक्स छिपे रहते हैं और डैशबोर्ड पर ट्रैक होते हैं।',add:'जोड़ें',add_tax:'+ कस्टम टैक्स',
@@ -878,7 +880,7 @@ builder_h:'Crea il tuo modello',back:'Indietro',skip:'Salta',next:'Avanti',save_
 login_h:'Benvenuto in VAAN Invoicer',login_p:'Accedi per salvare il modello, sincronizzare le fatture e usare i crediti su qualsiasi dispositivo.',google_btn:'Continua con Google',or_email:'oppure con email',email:'Email',password:'Password',
 invoice:'Fattura',quotation:'Preventivo',voice_h:'Voice AI',voice_p:'Parla in inglese o Hinglish — compiliamo noi la fattura. Funzione Pro.',voice_type:'Oppure scrivi la frase',fill:'Compila',
 cust_name:'Nome cliente',cust_mobile:'Cellulare',date:'Data',items:'Articoli',add_item:'+ Aggiungi articolo',pay_status:'Stato pagamento',paid:'Pagato',to_be_paid:'Da pagare',due_date:'Scadenza (facoltativa)',txn_type:'Tipo di transazione',others:'Altro',
-save_photo:'Salva foto',save_photo_s:'PNG di questa fattura',dl_pdf:'Scarica PDF',dl_pdf_s:'A4, pronto da condividere',send_wa:'Invia su WhatsApp',send_wa_s:'Messaggio precompilato',print:'Stampa',print_s:'Stampante cablata / Bluetooth',new_invoice:'+ Nuova fattura',
+save_photo:'Salva foto',save_photo_s:'PNG di questa fattura',dl_pdf:'Scarica PDF',dl_pdf_s:'A4, pronto da condividere',send_wa:'Invia su WhatsApp',send_wa_s:'Messaggio precompilato',print:'Stampa',print_s:'Stampante cablata / Bluetooth',new_invoice:'+ Nuova fattura',save_invoice:'Salva fattura',save_invoice_s:'Salva prima — poi si sbloccano foto, PDF, WhatsApp e stampa',out_of_credits_h:'Crediti esauriti',out_of_credits_p:'Passa a Pro per continuare a usare VAAN Invoicer.',get_pro_now:'Passa a Pro — ₹499/mese',buy_credit_1:'Compra 1 credito — ₹1',
 dash_lock_h:'La dashboard è una funzione Pro',dash_lock_p:'Vedi le vendite degli ultimi 30 giorni, sollecita i pagamenti pendenti e monitora la crescita.',upgrade_pro:'Passa a Pro — ₹499/mese',
 profile:'Profilo attività',update_logo:'Aggiorna logo',logo_hint:'Compressione automatica. Gli sfondi bianchi vengono rimossi quando possibile.',biz_name:'Nome attività',phone:'Cellulare',city:'Città',state_lbl:'Provincia/Stato',country:'Paese',signer:'Firmatario autorizzato',save_details:'Salva dettagli',details_saved:'Dettagli salvati.',
 tax_engine:'Motore tasse',tax_p:'Le tasse lato cliente vengono stampate sulla fattura. Quelle lato titolare restano nascoste e monitorate nella dashboard.',add:'Aggiungi',add_tax:'+ Tassa personalizzata',
@@ -1425,18 +1427,44 @@ function newInvoice(scroll){
   state.currentId = null; state.currentNumber = null;
   $('custName').value=''; $('custMobile').value=''; $('invDate').value = new Date().toISOString().slice(0,10);
   $('dueDate').value=''; if($('txnOther')){ $('txnOther').value=''; $('txnOtherRow').classList.add('hidden'); } $('itemsHost').innerHTML=''; addItem('',1,'');
-  setPayStatus('paid'); setDocType('invoice'); syncPreview();
+  setPayStatus('paid'); setDocType('invoice'); syncPreview(); refreshActionButtons();
   if(scroll!==false) switchTab('create');
 }
-/* Credit rule: deduct once per invoice, on first successful export only.
+/* Credit rule: deduct once per invoice, on first Save only.
    In production this runs server-side via the finalize_invoice RPC so a
    re-download can never double-charge. */
 function ensureExportAllowed(){
   if(state.plan==='pro') return true;
   const existing = state.invoices.find(i=>i.id===state.currentId);
   if(existing && existing.exported) return true;
-  if(state.credits<=0){ toast(t('no_credits')); startCheckout('credits'); return false; }
+  if(state.credits<=0){ showNoCreditsPopup(); return false; }
   return true;
+}
+/* Save first, then the 4 action buttons unlock. Saving deducts 1 credit
+   (first save only) and writes the invoice to Supabase under the user's id. */
+function refreshActionButtons(){
+  const rec = state.invoices.find(i=>i.id===state.currentId);
+  const saved = !!(rec && rec.exported);
+  if($('exportActions')) $('exportActions').classList.toggle('hidden', !saved);
+  if($('saveInvoiceBtn')) $('saveInvoiceBtn').classList.toggle('hidden', saved);
+  if($('saveInvoiceHint')) $('saveInvoiceHint').classList.toggle('hidden', saved);
+}
+function saveInvoice(){
+  if(!state.user){ toast('Please sign in first.'); return; }
+  const rec = state.invoices.find(i=>i.id===state.currentId);
+  if(rec && rec.exported){ refreshActionButtons(); return; }
+  if(state.plan!=='pro' && state.credits<=0){ showNoCreditsPopup(); return; }
+  recordExport(); // deducts 1 credit on first save + saves to Supabase
+  refreshActionButtons();
+}
+function showNoCreditsPopup(){
+  $('payTitle').textContent = t('out_of_credits_h');
+  $('payBody').innerHTML = `<p style="margin:0 0 10px;">${t('out_of_credits_p')}</p>`;
+  $('payActions').innerHTML =
+    `<p><button class="btn btn-gold btn-block" onclick="closeModal('payModal');showProCheckout();">${t('get_pro_now')}</button></p>` +
+    `<p><button class="btn btn-navy btn-block" onclick="closeModal('payModal');startCheckout('credits');">${t('buy_credit_1')}</button></p>` +
+    `<button class="btn btn-ghost btn-block" onclick="closeModal('payModal')">${t('close')}</button>`;
+  openModal('payModal');
 }
 function recordExport(){
   const inv = currentInvoice(); const tot = computeTotals(inv.items);
@@ -1457,6 +1485,7 @@ function recordExport(){
     if(state.plan!=='pro'){ state.credits--; toast(t('credit_used')); }
   } else toast(t('export_free'));
   saveInvoiceToCloud(rec);
+  refreshActionButtons();
   refreshAppChrome(); syncPreview();
 }
 /* Invoices live in Supabase under the user's id — the dashboard survives
@@ -1496,7 +1525,7 @@ async function loadInvoicesFromCloud(){
     state.invoices.forEach(i=>{ const m = /(\d+)\s*$/.exec(i.number||''); if(m) maxSeq = Math.max(maxSeq, parseInt(m[1],10)); });
     state.invSeq = Math.max(state.invSeq||0, maxSeq);
     state.currentId = null;
-    renderDashboard(); refreshAppChrome();
+    renderDashboard(); refreshAppChrome(); refreshActionButtons();
   }catch(e){}
 }
 async function renderExportCanvas(){
