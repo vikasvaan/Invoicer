@@ -987,6 +987,13 @@ function applyProfileRow(r){
     if(Array.isArray(r.tax_settings.taxes) && r.tax_settings.taxes.length) state.taxes = r.tax_settings.taxes;
   }
   if(r.preferred_language) state.lang = r.preferred_language;
+  // Plan follows the server: if the account is Pro there (coupon grant,
+  // Cashfree webhook), unlock it here too — even after a refresh, since
+  // the plan itself is not stored locally. Never downgrades a local Pro.
+  if(r.is_pro===true){
+    const exp = r.pro_expiry_date || null;
+    if(!exp || String(exp).slice(0,10) >= new Date().toISOString().slice(0,10)){ state.plan='pro'; if(exp) state.proExpires = String(exp).slice(0,10); }
+  }
 }
 async function loadProfileFromCloud(){
   if(!sb || !state.user) return;
